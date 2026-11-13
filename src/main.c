@@ -1,0 +1,20 @@
+#include <stdio.h>
+#include "parser.h"
+
+#define TEST_BUF "hello world!"
+
+int 
+main(void)
+{
+    char s[50] = TEST_BUF;
+    char *cmd = s;
+
+    char **tokens = get_token(cmd);
+
+    if (!tokens) {return 0;}
+    for (int i = 0; tokens[i]; i++) 
+    {
+        printf("TOKEN #%d: %s\n", i, tokens[i]);
+    }
+    return 0;
+}
