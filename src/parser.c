@@ -1,7 +1,9 @@
 #include <ctype.h>
 #include <stdlib.h>
+#include <string.h>
 
 char * skip_spaces(char *s);
+void escape(char *s);
 
 char **
 get_token(char *buf) 
@@ -17,7 +19,7 @@ get_token(char *buf)
         start_s = skip_spaces(s);
         s = start_s;
         
-        for ( ; (!isspace(*s)) && *s != '\0'; s++) {}
+        for ( ; *s != '\0' && !isspace(*s); s++) {if (*s == '\\') {escape(s);s++;}}
 
         if (*s == '\0')
         {
@@ -39,5 +41,19 @@ skip_spaces(char *s)
     char *skip = s;
     for ( ; isspace(*skip) && *(skip - 1) != '\\'; skip++) {}
     return skip;
+}
+
+void
+escape(char *s)
+{
+    switch (s[1]) 
+    {
+        case '\0':
+            break;
+
+        default:
+            memmove(s, s + 1, strlen(s));
+            break;
+    }
 }
 
