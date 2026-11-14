@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "parser.h"
 
-#define TEST_BUF "echo 'a b'"
+#define TEST_BUF "        "
 
 int 
 main(void)
@@ -9,7 +9,7 @@ main(void)
     char s[50] = TEST_BUF;
     char *cmd = s;
 
-    char **tokens = get_token(cmd);
+    char **tokens = get_tokens(cmd);
 
     if (!tokens) {return 0;}
     for (int i = 0; tokens[i]; i++) 
