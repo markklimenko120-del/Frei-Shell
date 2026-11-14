@@ -84,7 +84,7 @@ handle_single_quotes(char *s, const char *buf)
         }
     }
 
-    *s = '\0';
+    memmove(s, s + 1, strlen(s));
     memmove(start_q, start_q + 1, strlen(start_q));
     if (*s != '\0') {s++;}
     return s;
