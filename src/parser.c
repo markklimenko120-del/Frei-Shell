@@ -6,7 +6,7 @@
 
 char * skip_spaces(char *s);
 char * handle_single_quotes(char *s, const char *buf);
-char * escape(char *s);
+char * unescape(char *s);
 
 char **
 get_tokens(char *buf)
@@ -26,7 +26,7 @@ get_tokens(char *buf)
         for ( ; *s != '\0' && !isspace(*s); s++)
         {
             if (*s == '\'') {s = handle_single_quotes(s, buf);}
-            else if (*s == '\\') {s = escape(s);}
+            else if (*s == '\\') {s = unescape(s);}
         }
 
         if (*s == '\0')
@@ -51,21 +51,9 @@ skip_spaces(char *s)
 }
 
 char *
-escape(char *s)
+unescape(char *s)
 {
-    switch (s[1]) 
-    {
-        case '\0':
-            break;
-        
-        case '\'':
-            memmove(s, s + 1, strlen(s));
-            break;
-
-        default:
-            memmove(s, s + 1, strlen(s));
-            break;
-    }
+    if (s[1] != '\0') {memmove(s, s + 1, strlen(s));}
     return s;
 }
 
