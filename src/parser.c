@@ -1,9 +1,11 @@
 #include <ctype.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 char * skip_spaces(char *s);
 void escape(char *s);
+char * handle_single_quotes(char *s, const char *buf);
 
 char **
 get_token(char *buf) 
@@ -19,7 +21,18 @@ get_token(char *buf)
         start_s = skip_spaces(s);
         s = start_s;
         
-        for ( ; *s != '\0' && !isspace(*s); s++) {if (*s == '\\') {escape(s);s++;}}
+        for ( ; *s != '\0' && !isspace(*s); s++) 
+        {
+            if (*s == '\'')
+            {
+                s = handle_single_quotes(s, buf);
+            }
+
+            else if (*s == '\\') 
+            {
+                escape(s);
+            }
+        }
 
         if (*s == '\0')
         {
@@ -39,7 +52,7 @@ char *
 skip_spaces(char *s)
 {
     char *skip = s;
-    for ( ; isspace(*skip) && *(skip - 1) != '\\'; skip++) {}
+    for ( ; isspace(*skip) && (skip > s || *(skip - 1) != '\\'); skip++) {}
     return skip;
 }
 
@@ -57,3 +70,22 @@ escape(char *s)
     }
 }
 
+char *
+handle_single_quotes(char *s, const char *buf)
+{
+    char *start_q = s;
+    s++;
+    for ( ;*s != '\''; s++) 
+    {
+        if (*s == '\0') 
+        {
+            fprintf(stderr, "frsh: parsing '%s' : closing '\n", buf);
+            return NULL;
+        }
+    }
+
+    *s = '\0';
+    memmove(start_q, start_q + 1, strlen(start_q));
+    if (*s != '\0') {s++;}
+    return s;
+}
