@@ -3,6 +3,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+typedef enum {
+    NORMAL_STATE = 1,
+    SINGLE_QUOTES_STATE = 2,
+    DOUBLE_QUOTES_STATE = 3,
+    ESCAPE_STATE = 4,
+} state_t;
 
 char * skip_spaces(char *s);
 char * handle_single_quotes(char *s, const char *buf);
@@ -13,6 +19,7 @@ get_tokens(char *buf)
 {
     if (*buf == '\0') {return NULL;}
 
+    state_t State;
     char *s = skip_spaces(buf);
     char *start_s = s;
     char **tokens = malloc(sizeof(char *) * 50);
@@ -20,15 +27,21 @@ get_tokens(char *buf)
 
     for (i = 0; *s; i++)
     {
+        State = NORMAL_STATE;
         s = skip_spaces(s);
         start_s = s;
 
         for ( ; *s != '\0' && !isspace(*s); s++)
         {
-            if (*s == '\\') {s = unescape(s);}
+            if (*s == '\\') 
+            {
+                State = ESCAPE_STATE;
+                s = unescape(s);
+            }
 
             else if (*s == '\'') 
             {
+                State = SINGLE_QUOTES_STATE; 
                 s = handle_single_quotes(s, buf);
                 if (isspace(*s)) {break;}
             } 
