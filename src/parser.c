@@ -81,25 +81,3 @@ handle_single_quotes(char *s, const char *buf)
     s--;;
     return s;
 }
-
-/*
-char *
-handle_single_quotes(char *s, const char *buf)
-{
-    char *start_q = s;
-    s++;
-    for ( ;*s != '\''; s++) 
-    {
-        if (*s == '\0') 
-        {
-            fprintf(stderr, "frsh: parsing '%s' : closing '\n", buf);
-            return NULL;
-        }
-    }
-
-    memmove(s, s + 1, strlen(s));
-    memmove(start_q, start_q + 1, strlen(start_q));
-    if (*s != '\0') {s++;}
-    return s;
-}
-*/
