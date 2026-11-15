@@ -25,8 +25,13 @@ get_tokens(char *buf)
 
         for ( ; *s != '\0' && !isspace(*s); s++)
         {
-            if (*s == '\'') {s = handle_single_quotes(s, buf);}
-            else if (*s == '\\') {s = unescape(s);}
+            if (*s == '\\') {s = unescape(s);}
+
+            else if (*s == '\'') 
+            {
+                s = handle_single_quotes(s, buf);
+                if (isspace(*s)) {break;}
+            } 
         }
 
         if (*s == '\0')
@@ -62,6 +67,27 @@ handle_single_quotes(char *s, const char *buf)
 {
     char *start_q = s;
     s++;
+    for ( ; *s != '\''; s++)
+    {
+        if (*s == '\0') 
+        {
+            fprintf(stderr, "frsh: parsing '%s' : closing '\n", buf);
+            return s;
+        }
+    }
+
+    memmove(s, s + 1, strlen(s));
+    memmove(start_q, start_q + 1, strlen(start_q));
+    s--;;
+    return s;
+}
+
+/*
+char *
+handle_single_quotes(char *s, const char *buf)
+{
+    char *start_q = s;
+    s++;
     for ( ;*s != '\''; s++) 
     {
         if (*s == '\0') 
@@ -76,3 +102,4 @@ handle_single_quotes(char *s, const char *buf)
     if (*s != '\0') {s++;}
     return s;
 }
+*/
