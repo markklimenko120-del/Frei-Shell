@@ -3,13 +3,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef enum {
-    NORMAL_STATE = 1,
-    SINGLE_QUOTES_STATE = 2,
-    DOUBLE_QUOTES_STATE = 3,
-    ESCAPE_STATE = 4,
-} state_t;
-
 char * skip_spaces(char *s);
 char * handle_single_quotes(char *s, const char *buf);
 char * unescape(char *s);
@@ -19,45 +12,48 @@ get_tokens(char *buf)
 {
     if (*buf == '\0') {return NULL;}
 
-    state_t State;
-    char *s = skip_spaces(buf);
-    char *start_s = s;
+    char cmd[4096];
+    char *cmd_s = cmd;
+    char *buf_s = buf;
+    char *start_token;
+    size_t len;
     char **tokens = malloc(sizeof(char *) * 50);
-    int i;
+    int i = 0;
+    int token_add;
 
-    for (i = 0; *s; i++)
+    while (*buf_s)
     {
-        State = NORMAL_STATE;
-        s = skip_spaces(s);
-        start_s = s;
-
-        for ( ; *s != '\0' && !isspace(*s); s++)
+        buf_s = skip_spaces(buf_s);
+        start_token= buf_s;
+        token_add = 0;
+        while (*buf_s && !isspace((unsigned char)*buf_s))
         {
-            if (*s == '\\') 
+            if (*buf_s == '\\')
             {
-                State = ESCAPE_STATE;
-                s = unescape(s);
+                buf_s = unescape(buf_s);
+                buf_s++;
             }
 
-            else if (*s == '\'') 
+            else if (*buf_s == '\'')
             {
-                State = SINGLE_QUOTES_STATE; 
-                s = handle_single_quotes(s, buf);
-                if (isspace(*s)) {break;}
-            } 
+                buf_s = handle_single_quotes(buf_s, buf);
+                token_add = 1;
+            }
+
+            else {buf_s++;}
         }
 
-        if (*s == '\0')
+        if (buf_s > start_token) {token_add = 1;}
+        if (token_add)
         {
-            if (s > start_s) {tokens[i] = start_s; i++;}
-            break;
+            len = buf_s - start_token;
+            memcpy(cmd_s, start_token, len);
+            cmd_s[len] = '\0';
+            tokens[i] = cmd_s;
+            i++;
+            cmd_s += len + 1;
         }
-        *s = '\0';
-        tokens[i] = start_s;
-        s++;
-        start_s = s; 
     }
-    tokens[i] = NULL;
     return tokens;
 }
 

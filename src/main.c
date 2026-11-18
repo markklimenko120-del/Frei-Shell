@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "parser.h"
 
-#define TEST_BUF "echo ''" 
+#define TEST_BUF "echo a'b c'd" 
 
 int 
 main(void)
