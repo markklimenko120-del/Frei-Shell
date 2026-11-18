@@ -7,9 +7,10 @@
 #include <string.h>
 
 char * skip_spaces(char *s);
-char * handle_single_quotes(char *s, const char *buf);
-char * handle_double_quotes(char *s, const char *buf);
+char * handle_quotes(char *s, const char *buf, char c_quotes);
 char * unescape(char *s);
+
+enum {SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"'};
 
 char **
 get_tokens(char *buf)
@@ -40,13 +41,13 @@ get_tokens(char *buf)
 
             else if (*buf_s == '\'')
             {
-                buf_s = handle_single_quotes(buf_s, buf);
+                buf_s = handle_quotes(buf_s, buf, SINGLE_QUOTES);
                 token_add = 1;
             }
             
             else if (*buf_s == '"')
             {
-                buf_s = handle_double_quotes(buf_s, buf);
+                buf_s = handle_quotes(buf_s, buf, DOUBLE_QUOTES);
                 token_add = 1;
             }
 
@@ -92,44 +93,26 @@ unescape_for_double_quotes(char *s)
 }
 
 char *
-handle_single_quotes(char *s, const char *buf)
+handle_quotes(char *s, const char *buf, char c_quotes)
 {
     char *start_q = s;
     s++;
-    for ( ; *s != '\''; s++)
+    for ( ; *s != c_quotes; s++)
     {
         if (*s == '\0') 
         {
             fprintf(stderr, "frsh: parsing '%s' : closing '\n", buf);
             return s;
         }
+        
+        else if (c_quotes == DOUBLE_QUOTES && *s =='\0')
+        {
+            s = unescape_for_double_quotes(s);
+        }
     }
 
     memmove(s, s + 1, strlen(s));
     memmove(start_q, start_q + 1, strlen(start_q));
     s--;;
-    return s;
-}
-
-char *
-handle_double_quotes(char *s, const char *buf)
-{
-    char *start_q = s;
-    s++;
-    for ( ; *s != '"'; s++)
-    {
-        if (*s == '\0')
-        {
-            fprintf(stderr, "frsh: parsing '%s' : closing \"\n", buf);
-            return s;
-        }
-        else if (*s == '\\')
-        {
-            s = unescape_for_double_quotes(s);
-        }
-    }
-    memmove(s, s + 1, strlen(s));
-    memmove(start_q, start_q + 1, strlen(start_q));
-    s--;
     return s;
 }
