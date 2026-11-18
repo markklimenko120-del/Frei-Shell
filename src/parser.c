@@ -1,3 +1,6 @@
+#define IS_ESCAPABLE_IN_DQUOTES(c) \
+    ((c) != '\0' && (c) == '$' || (c) == '\\' || (c) == '"' || (c) == '\n' || (c) == '\'')
+
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -5,6 +8,7 @@
 
 char * skip_spaces(char *s);
 char * handle_single_quotes(char *s, const char *buf);
+char * handle_double_quotes(char *s, const char *buf);
 char * unescape(char *s);
 
 char **
@@ -37,6 +41,12 @@ get_tokens(char *buf)
             else if (*buf_s == '\'')
             {
                 buf_s = handle_single_quotes(buf_s, buf);
+                token_add = 1;
+            }
+            
+            else if (*buf_s == '"')
+            {
+                buf_s = handle_double_quotes(buf_s, buf);
                 token_add = 1;
             }
 
@@ -72,6 +82,16 @@ unescape(char *s)
 }
 
 char *
+unescape_for_double_quotes(char *s)
+{
+    if (IS_ESCAPABLE_IN_DQUOTES(s[1]))
+    {
+        memmove(s, s + 1, strlen(s));
+    }
+    return s;
+}
+
+char *
 handle_single_quotes(char *s, const char *buf)
 {
     char *start_q = s;
@@ -88,5 +108,28 @@ handle_single_quotes(char *s, const char *buf)
     memmove(s, s + 1, strlen(s));
     memmove(start_q, start_q + 1, strlen(start_q));
     s--;;
+    return s;
+}
+
+char *
+handle_double_quotes(char *s, const char *buf)
+{
+    char *start_q = s;
+    s++;
+    for ( ; *s != '"'; s++)
+    {
+        if (*s == '\0')
+        {
+            fprintf(stderr, "frsh: parsing '%s' : closing \"\n", buf);
+            return s;
+        }
+        else if (*s == '\\')
+        {
+            s = unescape_for_double_quotes(s);
+        }
+    }
+    memmove(s, s + 1, strlen(s));
+    memmove(start_q, start_q + 1, strlen(start_q));
+    s--;
     return s;
 }
