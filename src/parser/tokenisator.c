@@ -16,9 +16,10 @@ get_tokens(char *buf)
     char *buf_s = buf;
     char *start_token;
     char **tokens = malloc(sizeof(char *) * 50);
+    char *token;
     int i = 0;
     
-    for ( ; *buf_s; buf_s++)
+    for ( ;*buf_s ; buf_s++)
     {
         buf_s = skip_spaces(buf_s);
         start_token = buf_s;
@@ -30,11 +31,9 @@ get_tokens(char *buf)
 
         if (buf_s > start_token)
         {
-            if (isspace(*buf_s))
-            {
-                *buf_s = '\0';
-            }
-            tokens[i] = start_token;
+            token = malloc(sizeof(char) * (buf_s - start_token));
+            memcpy(token, start_token, (buf_s - start_token));
+            tokens[i] = token;
             i++;
         }
     }
