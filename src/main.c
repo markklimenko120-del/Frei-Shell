@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "parser.h"
 
-#define TEST_BUF "echo 'hello world'" 
+#define TEST_BUF "echo 'hello world' | ls" 
 
 int 
 main(void)

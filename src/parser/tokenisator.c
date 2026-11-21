@@ -1,10 +1,12 @@
 #include <ctype.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 char * skip_spaces(char *s);
 char * handle_quotes(char *s, const char *buf, char c_quotes);
+void add_token(char **dest, const char *start_token, const char *end_token);
 
 enum {SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"'};
 
@@ -16,7 +18,6 @@ get_tokens(char *buf)
     char *buf_s = buf;
     char *start_token;
     char **tokens = malloc(sizeof(char *) * 50);
-    char *token;
     int i = 0;
     
     for ( ;*buf_s ; buf_s++)
@@ -27,19 +28,30 @@ get_tokens(char *buf)
         {
             if (*buf_s == '\'') buf_s = handle_quotes(buf_s, buf, SINGLE_QUOTES);
             else if (*buf_s == '"') buf_s = handle_quotes(buf_s, buf, DOUBLE_QUOTES);
+            else if (*buf_s == '|') 
+            {
+                goto add_token;
+            }
         }
 
+        add_token:
         if (buf_s > start_token)
         {
-            token = malloc(sizeof(char) * (buf_s - start_token));
-            memcpy(token, start_token, (buf_s - start_token));
-            tokens[i] = token;
+            add_token(&tokens[i], start_token, buf_s);
             i++;
         }
     }
     
 
     return tokens;
+}
+
+void
+add_token(char **dest, const char *start_token, const char *end_token)
+{
+    char *token = malloc(sizeof(char) * (end_token - start_token));
+    memcpy(token, start_token, (end_token - start_token));
+    *dest = token;
 }
 
 char *
