@@ -1,6 +1,3 @@
-#define IS_ESCAPABLE_IN_DQUOTES(c) \
-    ((c) != '\0' && (c) == '$' || (c) == '\\' || (c) == '"' || (c) == '\n' || (c) == '\'')
-
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -8,7 +5,6 @@
 
 char * skip_spaces(char *s);
 char * handle_quotes(char *s, const char *buf, char c_quotes);
-char * unescape(char *s);
 
 enum {SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"'};
 
@@ -17,54 +13,33 @@ get_tokens(char *buf)
 {
     if (*buf == '\0') {return NULL;}
 
-    char cmd[4096];
-    char *cmd_s = cmd;
     char *buf_s = buf;
     char *start_token;
-    size_t len;
     char **tokens = malloc(sizeof(char *) * 50);
     int i = 0;
-    int token_add;
-
-    while (*buf_s)
+    
+    for ( ; *buf_s; buf_s++)
     {
         buf_s = skip_spaces(buf_s);
-        start_token= buf_s;
-        token_add = 0;
-        while (*buf_s && !isspace((unsigned char)*buf_s))
+        start_token = buf_s;
+        for ( ; *buf_s && !isspace((unsigned char)*buf_s); buf_s++)
         {
-            if (*buf_s == '\\')
-            {
-                buf_s = unescape(buf_s);
-                buf_s++;
-            }
-
-            else if (*buf_s == '\'')
-            {
-                buf_s = handle_quotes(buf_s, buf, SINGLE_QUOTES);
-                token_add = 1;
-            }
-            
-            else if (*buf_s == '"')
-            {
-                buf_s = handle_quotes(buf_s, buf, DOUBLE_QUOTES);
-                token_add = 1;
-            }
-
-            else {buf_s++;}
+            if (*buf_s == '\'') buf_s = handle_quotes(buf_s, buf, SINGLE_QUOTES);
+            else if (*buf_s == '"') buf_s = handle_quotes(buf_s, buf, DOUBLE_QUOTES);
         }
 
-        if (buf_s > start_token) {token_add = 1;}
-        if (token_add)
+        if (buf_s > start_token)
         {
-            len = buf_s - start_token;
-            memcpy(cmd_s, start_token, len);
-            cmd_s[len] = '\0';
-            tokens[i] = cmd_s;
+            if (isspace(*buf_s))
+            {
+                *buf_s = '\0';
+            }
+            tokens[i] = start_token;
             i++;
-            cmd_s += len + 1;
         }
     }
+    
+
     return tokens;
 }
 
@@ -76,26 +51,8 @@ skip_spaces(char *s)
 }
 
 char *
-unescape(char *s)
-{
-    if (s[1] != '\0') {memmove(s, s + 1, strlen(s));}
-    return s;
-}
-
-char *
-unescape_for_double_quotes(char *s)
-{
-    if (IS_ESCAPABLE_IN_DQUOTES(s[1]))
-    {
-        memmove(s, s + 1, strlen(s));
-    }
-    return s;
-}
-
-char *
 handle_quotes(char *s, const char *buf, char c_quotes)
 {
-    char *start_q = s;
     s++;
     for ( ; *s != c_quotes; s++)
     {
@@ -104,15 +61,7 @@ handle_quotes(char *s, const char *buf, char c_quotes)
             fprintf(stderr, "frsh: parsing '%s' : closing '\n", buf);
             return s;
         }
-        
-        else if (c_quotes == DOUBLE_QUOTES && *s =='\0')
-        {
-            s = unescape_for_double_quotes(s);
-        }
     }
 
-    memmove(s, s + 1, strlen(s));
-    memmove(start_q, start_q + 1, strlen(start_q));
-    s--;;
     return s;
 }
