@@ -7,6 +7,7 @@
 char * skip_spaces(char *s);
 char * handle_quotes(char *s, const char *buf, char c_quotes);
 void add_token(char **dest, const char *start_token, size_t len);
+int check_doperator(const char *s);
 
 enum {SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"'};
 
@@ -29,18 +30,9 @@ get_tokens(char *buf)
         {
             switch (*buf_s) 
             {
-                case '\'':
-                    buf_s = handle_quotes(buf_s, buf, SINGLE_QUOTES);
-                    break;
-                
-                case '"':
-                    buf_s = handle_quotes(buf_s, buf, DOUBLE_QUOTES);
-                    break;
-
-                case '|':
-                    if (buf_s > start_token) {buf_s--; goto add;}
-                    goto add;
-
+                case '\'': buf_s = handle_quotes(buf_s, buf, SINGLE_QUOTES); break;
+                case '"': buf_s = handle_quotes(buf_s, buf, DOUBLE_QUOTES); break;
+                case '|': if (buf_s > start_token ) goto add; // TODO(markklimenko120-del) починить баг с |wc(когда | не отделяется как отдельный токен, если сразу после него идет следующий токен)
             }
         }
 
@@ -49,7 +41,7 @@ get_tokens(char *buf)
         {
             len_token = buf_s - start_token;
             add_token(&tokens[i], start_token, len_token);
-            i++, buf_s++;
+            i++;
         }
     }
     tokens[i] = NULL;
@@ -65,6 +57,13 @@ add_token(char **dest, const char *start_token, size_t len)
     char *token = malloc(sizeof(char) * len);
     memcpy(token, start_token, len);
     *dest = token;
+}
+
+int 
+check_doperator(const char *s)
+{
+    if (s[1] == '\0') return 0;
+    return s[0] == s[1] ? 1 : 0;
 }
 
 char *
