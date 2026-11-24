@@ -38,6 +38,8 @@ get_tokens(char *buf)
                 case ';': buf_s = handle_operator(buf_s, start_token); goto add;
                 case '(': if (buf_s <= start_token) buf_s++; goto add;
                 case ')': if (buf_s <= start_token) buf_s++; goto add;
+                case '<': buf_s = handle_operator(buf_s, start_token); goto add;
+                case '>': buf_s = handle_operator(buf_s, start_token); goto add;
             }
         }
 
@@ -67,8 +69,11 @@ add_token(char **dest, const char *start_token, size_t len)
 int 
 check_doperator(const char *s)
 {
-    if (s[1] == '\0') return 0;
-    return s[0] == s[1] ? 1 : 0;
+    int ret;
+    if (s[1] == '\0') ret = 1;
+    if (s[0] == s[1] || s[1] == '&') ret = 2;
+    if (s[2] && s[2] == '-') ret = 3;
+    return ret;
 }
 
 char *
@@ -77,8 +82,7 @@ handle_operator(char *current_p, const char *start_p)
     char *ret_p = current_p;
     if (current_p <= start_p)
     {
-        if (check_doperator(current_p)) {ret_p += 2;}
-        else ret_p++;
+        ret_p += check_doperator(current_p);
     }
     return ret_p;
 }
