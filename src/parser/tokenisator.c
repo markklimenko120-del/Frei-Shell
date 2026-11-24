@@ -32,7 +32,9 @@ get_tokens(char *buf)
             {
                 case '\'': buf_s = handle_quotes(buf_s, buf, SINGLE_QUOTES); break;
                 case '"': buf_s = handle_quotes(buf_s, buf, DOUBLE_QUOTES); break;
-                case '|': if (buf_s > start_token ) goto add; // TODO(markklimenko120-del) починить баг с |wc(когда | не отделяется как отдельный токен, если сразу после него идет следующий токен)
+                case '|': 
+                    if (buf_s > start_token) goto add;
+                    else { buf_s++;goto add;}
             }
         }
 
