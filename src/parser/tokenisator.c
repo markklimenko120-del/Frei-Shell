@@ -36,6 +36,8 @@ get_tokens(char *buf)
                 case '|': buf_s = handle_operator(buf_s, start_token); goto add;
                 case '&': buf_s = handle_operator(buf_s, start_token); goto add;
                 case ';': buf_s = handle_operator(buf_s, start_token); goto add;
+                case '(': if (buf_s <= start_token) buf_s++; goto add;
+                case ')': if (buf_s <= start_token) buf_s++; goto add;
             }
         }
 
