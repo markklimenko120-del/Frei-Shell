@@ -31,6 +31,7 @@ get_tokens(char *buf)
         {
             switch (*buf_s) 
             {
+                case '\\': buf_s += 1; break;
                 case '\'': buf_s = handle_quotes(buf_s, buf, SINGLE_QUOTES); break;
                 case '"': buf_s = handle_quotes(buf_s, buf, DOUBLE_QUOTES); break;
                 case '|': buf_s = handle_operator(buf_s, start_token); goto add;
@@ -69,7 +70,7 @@ add_token(char **dest, const char *start_token, size_t len)
 int 
 check_doperator(const char *s)
 {
-    int ret;
+    int ret = 1;
     if (s[1] == '\0') ret = 1;
     if (s[0] == s[1] || s[1] == '&') ret = 2;
     if (s[2] && s[2] == '-') ret = 3;
