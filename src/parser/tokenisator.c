@@ -32,9 +32,14 @@ get_tokens(char *buf)
             {
                 case '\'': buf_s = handle_quotes(buf_s, buf, SINGLE_QUOTES); break;
                 case '"': buf_s = handle_quotes(buf_s, buf, DOUBLE_QUOTES); break;
+
                 case '|': 
-                    if (buf_s > start_token) goto add;
-                    else { buf_s++;goto add;}
+                    if (buf_s <= start_token)
+                    {
+                        if (check_doperator(buf_s)) {buf_s += 2;}
+                        else buf_s++;
+                    }
+                    goto add;
             }
         }
 
