@@ -8,6 +8,7 @@ char * skip_spaces(char *s);
 char * handle_quotes(char *s, const char *buf, char c_quotes);
 void add_token(char **dest, const char *start_token, size_t len);
 int check_doperator(const char *s);
+char * handle_operator(char *current_p, const char *start_p);
 
 enum {SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"'};
 
@@ -32,14 +33,9 @@ get_tokens(char *buf)
             {
                 case '\'': buf_s = handle_quotes(buf_s, buf, SINGLE_QUOTES); break;
                 case '"': buf_s = handle_quotes(buf_s, buf, DOUBLE_QUOTES); break;
-
-                case '|': 
-                    if (buf_s <= start_token)
-                    {
-                        if (check_doperator(buf_s)) {buf_s += 2;}
-                        else buf_s++;
-                    }
-                    goto add;
+                case '|': buf_s = handle_operator(buf_s, start_token); goto add;
+                case '&': buf_s = handle_operator(buf_s, start_token); goto add;
+                case ';': buf_s = handle_operator(buf_s, start_token); goto add;
             }
         }
 
@@ -71,6 +67,18 @@ check_doperator(const char *s)
 {
     if (s[1] == '\0') return 0;
     return s[0] == s[1] ? 1 : 0;
+}
+
+char *
+handle_operator(char *current_p, const char *start_p)
+{
+    char *ret_p = current_p;
+    if (current_p <= start_p)
+    {
+        if (check_doperator(current_p)) {ret_p += 2;}
+        else ret_p++;
+    }
+    return ret_p;
 }
 
 char *
