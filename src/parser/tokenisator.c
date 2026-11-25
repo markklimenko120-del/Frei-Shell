@@ -23,7 +23,7 @@ get_tokens(char *buf)
     char *start_token;
     size_t len_token;
     size_t len_tokens = 50;
-    char **tokens = malloc(sizeof(char *) * len_tokens);
+    char **tokens = malloc(sizeof(char *) * (len_tokens + 1));
     char **tmp;
     size_t i = 0;
 
@@ -31,6 +31,7 @@ get_tokens(char *buf)
     {
         current_c = skip_spaces(current_c);
         start_token = current_c;
+        if (*start_token == '#') current_c = skip_comments(current_c);
         for ( ; *current_c && !sh_isspace((unsigned char)*current_c); current_c++)
         {
             switch (*current_c) 
@@ -46,13 +47,12 @@ get_tokens(char *buf)
                 case ')': if (current_c <= start_token) current_c++; goto add;
                 case '<': current_c = handle_operator(current_c, start_token); goto add;
                 case '>': current_c = handle_operator(current_c, start_token); goto add;
-                case '#': current_c = skip_comments(current_c); goto add;
                 case '\n': if (current_c <= start_token) current_c++; goto add;
             }
         }
 
         add:
-        if (i == len_tokens - 1)
+        if (i == len_tokens)
         {
             tmp = tokens_grow(len_tokens, tokens);
             if (tmp == NULL) 
@@ -157,7 +157,7 @@ sh_isspace(char c)
 char **
 tokens_grow(size_t curr_max_tok, char **old_tokens)
 {
-    char **new_tokens = realloc(old_tokens, (curr_max_tok + 10) * sizeof(char *));
+    char **new_tokens = realloc(old_tokens, (curr_max_tok + 11) * sizeof(char *));
     if (new_tokens != NULL)
     {
         return new_tokens;
