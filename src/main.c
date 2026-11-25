@@ -1,12 +1,12 @@
 #include <stdio.h>
 #include "parser.h"
 
-#define TEST_BUF "echo \"hello world\"" 
+#define TEST_BUF "echo hello world" 
 
 int 
 main(void)
 {
-    char s[50] = TEST_BUF;
+    char s[1024] = TEST_BUF;
     char *cmd = s;
 
     char **tokens = get_tokens(cmd);
