@@ -8,8 +8,9 @@ char * handle_quotes(char *s, const char *buf, char c_quotes);
 char * handle_operator(char *current_p, const char *start_p);
 char * skip_comments(char *comment_start);
 char * skip_spaces(char *s);
-int check_doperator(const char *s);
+int check_len_operator(const char *s);
 int sh_isspace(char c); 
+char ** tokens_grow(size_t curr_max_tok, char **old_tokens);
 
 enum {SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"'};
 
@@ -21,8 +22,10 @@ get_tokens(char *buf)
     char *current_c = buf;
     char *start_token;
     size_t len_token;
-    char **tokens = malloc(sizeof(char *) * 50);
-    int i = 0;
+    size_t len_tokens = 50;
+    char **tokens = malloc(sizeof(char *) * len_tokens);
+    char **tmp;
+    size_t i = 0;
 
     while (*current_c)
     {
@@ -49,6 +52,17 @@ get_tokens(char *buf)
         }
 
         add:
+        if (i == len_tokens)
+        {
+            tmp = tokens_grow(len_tokens, tokens);
+            if (tmp == NULL) 
+                fprintf(stderr, "error: failed to grow tokens array from %zu to %zu tokens", len_tokens, len_tokens + 10);
+            else 
+            {
+                tokens = tmp;
+                len_tokens += 10;
+            }
+        }
         if (*start_token != '#' && *start_token != '\0')
         {
             len_token = current_c - start_token;
@@ -72,13 +86,21 @@ add_token(char **dest, const char *start_token, size_t len)
     *dest = token;
 }
 
-int 
-check_doperator(const char *s)
+int
+check_len_operator(const char *s)
 {
     int ret = 1;
     if (s[1] == '\0') ret = 1;
-    if (s[0] == s[1] || s[1] == '&') ret = 2;
-    if (s[2] && s[2] == '-') ret = 3;
+    else 
+    {
+        if (s[0] == s[1]) 
+        {
+            if (s[2] && s[2] == '-') ret = 3;
+            else ret = 2;
+        } 
+
+        else if (s[1] == '&') ret = 2;
+    }
     return ret;
 }
 
@@ -88,7 +110,7 @@ handle_operator(char *current_p, const char *start_p)
     char *ret_p = current_p;
     if (current_p <= start_p)
     {
-        ret_p += check_doperator(current_p);
+        ret_p += check_len_operator(current_p);
     }
     return ret_p;
 }
@@ -128,4 +150,18 @@ int
 sh_isspace(char c)
 {
     return c == ' ' || (c != '\n' && (unsigned)c - '\t' < 5);
+}
+
+char **
+tokens_grow(size_t curr_max_tok, char **old_tokens)
+{
+    char **new_tokens = realloc(old_tokens, (curr_max_tok + 10) * sizeof(char *));
+    if (new_tokens != NULL)
+    {
+        return new_tokens;
+    }
+    else 
+    {
+        return NULL;
+    }
 }
