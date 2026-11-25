@@ -52,7 +52,7 @@ get_tokens(char *buf)
         }
 
         add:
-        if (i == len_tokens)
+        if (i == len_tokens - 1)
         {
             tmp = tokens_grow(len_tokens, tokens);
             if (tmp == NULL) 
@@ -141,6 +141,8 @@ handle_quotes(char *s, const char *buf, char c_quotes)
             fprintf(stderr, "frsh: parsing '%s' : closing '\n", buf);
             return s;
         }
+        
+        if (c_quotes == '"' && *s == '\\') s++;
     }
 
     return s;
