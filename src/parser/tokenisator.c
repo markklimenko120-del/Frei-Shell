@@ -10,7 +10,7 @@ void add_token(char **dest, const char *start_token, size_t len);
 int check_doperator(const char *s);
 char * handle_operator(char *current_p, const char *start_p);
 char * skip_comments(char *comment_start);
-int sh_isspace(char c); // TODO(markklimenko120-del) Написать реализацию, которая будет являться аналогом isspace() из ctype.h, но не будет засчитывать \n
+int sh_isspace(char c); 
 
 enum {SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"'};
 
@@ -29,7 +29,7 @@ get_tokens(char *buf)
     {
         buf_s = skip_spaces(buf_s);
         start_token = buf_s;
-        for ( ; *buf_s && !isspace((unsigned char)*buf_s); buf_s++)
+        for ( ; *buf_s && !sh_isspace((unsigned char)*buf_s); buf_s++)
         {
             switch (*buf_s) 
             {
@@ -45,7 +45,7 @@ get_tokens(char *buf)
                 case '<': buf_s = handle_operator(buf_s, start_token); goto add;
                 case '>': buf_s = handle_operator(buf_s, start_token); goto add;
                 case '#': buf_s = skip_comments(buf_s); goto add;
-                // TODO(markklimenko120-del) Добавить обработку символа первода строки
+                case '\n': if (buf_s <= start_token) buf_s++; goto add;
             }
         }
 
@@ -104,7 +104,7 @@ skip_comments(char *comment_start)
 char *
 skip_spaces(char *s)
 {
-    for ( ; isspace(*s); s++) {}
+    for ( ; sh_isspace(*s); s++) {}
     return s;
 }
 
@@ -122,4 +122,10 @@ handle_quotes(char *s, const char *buf, char c_quotes)
     }
 
     return s;
+}
+
+int 
+sh_isspace(char c)
+{
+    return c == ' ' || (c != '\n' && (unsigned)c - '\t' < 5);
 }
