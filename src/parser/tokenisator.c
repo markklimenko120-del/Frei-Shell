@@ -9,6 +9,8 @@ char * handle_quotes(char *s, const char *buf, char c_quotes);
 void add_token(char **dest, const char *start_token, size_t len);
 int check_doperator(const char *s);
 char * handle_operator(char *current_p, const char *start_p);
+char * skip_comments(char *comment_start);
+int sh_isspace(char c); // TODO(markklimenko120-del) Написать реализацию, которая будет являться аналогом isspace() из ctype.h, но не будет засчитывать \n
 
 enum {SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"'};
 
@@ -31,6 +33,7 @@ get_tokens(char *buf)
         {
             switch (*buf_s) 
             {
+                case EOF: goto add;
                 case '\\': buf_s += 1; break;
                 case '\'': buf_s = handle_quotes(buf_s, buf, SINGLE_QUOTES); break;
                 case '"': buf_s = handle_quotes(buf_s, buf, DOUBLE_QUOTES); break;
@@ -41,11 +44,13 @@ get_tokens(char *buf)
                 case ')': if (buf_s <= start_token) buf_s++; goto add;
                 case '<': buf_s = handle_operator(buf_s, start_token); goto add;
                 case '>': buf_s = handle_operator(buf_s, start_token); goto add;
+                case '#': buf_s = skip_comments(buf_s); goto add;
+                // TODO(markklimenko120-del) Добавить обработку символа первода строки
             }
         }
 
         add:
-        if (*start_token != '\0')
+        if (*start_token != '#' && *start_token != '\0')
         {
             len_token = buf_s - start_token;
             add_token(&tokens[i], start_token, len_token);
@@ -86,6 +91,14 @@ handle_operator(char *current_p, const char *start_p)
         ret_p += check_doperator(current_p);
     }
     return ret_p;
+}
+
+char *
+skip_comments(char *comment_start)
+{
+    char *current_p = comment_start;
+    for ( ;*current_p != '\0' && *current_p != '\n'; current_p++) {}
+    return current_p;
 }
 
 char *
