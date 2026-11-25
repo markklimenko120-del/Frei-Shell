@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "parser.h"
 
-#define TEST_BUF "#Neccesary for test comment\n#Neccesary for test double-line comment\nls -la\n#Neccesary for test comment after command" 
+#define TEST_BUF "echo hello\nworld" 
 
 int 
 main(void)

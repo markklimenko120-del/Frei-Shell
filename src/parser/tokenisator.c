@@ -66,8 +66,9 @@ void
 add_token(char **dest, const char *start_token, size_t len)
 {
     if (len <= 0) len = 1;
-    char *token = malloc(sizeof(char) * len);
+    char *token = malloc(sizeof(char) * len + 1);
     memcpy(token, start_token, len);
+    token[len] = '\0';
     *dest = token;
 }
 
