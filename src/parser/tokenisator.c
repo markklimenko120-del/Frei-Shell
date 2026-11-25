@@ -1,15 +1,14 @@
-#include <ctype.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-char * skip_spaces(char *s);
-char * handle_quotes(char *s, const char *buf, char c_quotes);
 void add_token(char **dest, const char *start_token, size_t len);
-int check_doperator(const char *s);
+char * handle_quotes(char *s, const char *buf, char c_quotes);
 char * handle_operator(char *current_p, const char *start_p);
 char * skip_comments(char *comment_start);
+char * skip_spaces(char *s);
+int check_doperator(const char *s);
 int sh_isspace(char c); 
 
 enum {SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"'};
@@ -19,40 +18,40 @@ get_tokens(char *buf)
 {
     if (*buf == '\0') return NULL;
 
-    char *buf_s = buf;
+    char *current_c = buf;
     char *start_token;
     size_t len_token;
     char **tokens = malloc(sizeof(char *) * 50);
     int i = 0;
 
-    while (*buf_s)
+    while (*current_c)
     {
-        buf_s = skip_spaces(buf_s);
-        start_token = buf_s;
-        for ( ; *buf_s && !sh_isspace((unsigned char)*buf_s); buf_s++)
+        current_c = skip_spaces(current_c);
+        start_token = current_c;
+        for ( ; *current_c && !sh_isspace((unsigned char)*current_c); current_c++)
         {
-            switch (*buf_s) 
+            switch (*current_c) 
             {
                 case EOF: goto add;
-                case '\\': buf_s += 1; break;
-                case '\'': buf_s = handle_quotes(buf_s, buf, SINGLE_QUOTES); break;
-                case '"': buf_s = handle_quotes(buf_s, buf, DOUBLE_QUOTES); break;
-                case '|': buf_s = handle_operator(buf_s, start_token); goto add;
-                case '&': buf_s = handle_operator(buf_s, start_token); goto add;
-                case ';': buf_s = handle_operator(buf_s, start_token); goto add;
-                case '(': if (buf_s <= start_token) buf_s++; goto add;
-                case ')': if (buf_s <= start_token) buf_s++; goto add;
-                case '<': buf_s = handle_operator(buf_s, start_token); goto add;
-                case '>': buf_s = handle_operator(buf_s, start_token); goto add;
-                case '#': buf_s = skip_comments(buf_s); goto add;
-                case '\n': if (buf_s <= start_token) buf_s++; goto add;
+                case '\\': current_c += 1; break;
+                case '\'': current_c = handle_quotes(current_c, buf, SINGLE_QUOTES); break;
+                case '"': current_c = handle_quotes(current_c, buf, DOUBLE_QUOTES); break;
+                case '|': current_c = handle_operator(current_c, start_token); goto add;
+                case '&': current_c = handle_operator(current_c, start_token); goto add;
+                case ';': current_c = handle_operator(current_c, start_token); goto add;
+                case '(': if (current_c <= start_token) current_c++; goto add;
+                case ')': if (current_c <= start_token) current_c++; goto add;
+                case '<': current_c = handle_operator(current_c, start_token); goto add;
+                case '>': current_c = handle_operator(current_c, start_token); goto add;
+                case '#': current_c = skip_comments(current_c); goto add;
+                case '\n': if (current_c <= start_token) current_c++; goto add;
             }
         }
 
         add:
         if (*start_token != '#' && *start_token != '\0')
         {
-            len_token = buf_s - start_token;
+            len_token = current_c - start_token;
             add_token(&tokens[i], start_token, len_token);
             i++;
         }
