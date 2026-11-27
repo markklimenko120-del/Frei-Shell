@@ -5,7 +5,6 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/stat.h>
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -43,4 +42,20 @@ read_line(char **buf, size_t *cap, size_t *len, FILE *fp)
 
     free(tmp);
     return 0;
+}
+
+off_t 
+script_size(int fd)
+{
+    struct stat st;
+    if (fstat(fd, &st) == -1)
+        return -1;
+
+    if (S_ISREG(st.st_mode)) return st.st_size;
+    else if (S_ISDIR(st.st_mode)) fprintf(stderr, "error: it's the directory\n");
+    else if (S_ISBLK(st.st_mode)) fprintf(stderr, "error: it's the block device\n");
+    else if (S_ISCHR(st.st_mode)) fprintf(stderr, "error: it's the char device\n");
+    else if (S_ISFIFO(st.st_mode)) fprintf(stderr, "error: it's the fifo\n");
+    else if (S_ISSOCK(st.st_mode)) fprintf(stderr, "error: it's the socket\n");
+    return -1;
 }
