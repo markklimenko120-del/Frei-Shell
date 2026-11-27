@@ -7,6 +7,7 @@
 void get_prompt(void);
 int test_tokenisator(char **buf);
 int interactive_mode(char **buf);
+int non_interactive_mode(char **buf, char *script_name);
 
 int 
 main(void)
@@ -38,6 +39,32 @@ interactive_mode(char **buf)
     size_t len = 0;
     get_prompt();
     return read_line(buf, &cap, &len, stdin);
+}
+
+int 
+non_interactive_mode(char **buf, char *script_name)
+{
+    FILE *fp;
+    size_t cap = 0;
+    size_t len = 0;
+    off_t scr_size;
+
+    if (script_name)
+    {
+        int fd = open_script(script_name);
+        if (fd == -1) return -1;
+
+        scr_size = script_size(fd);
+        if (scr_size == -1) return -1;
+
+        fp = fdopen_script(fd);
+        if (fp == NULL) return -1;
+    }
+    else 
+    {
+        fp = stdin;
+        scr_size = -1;
+    }
 }
 
 int 
