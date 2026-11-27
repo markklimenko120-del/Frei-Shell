@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <stdio.h>
 #include <unistd.h>
 #include "parser.h"
@@ -34,8 +35,10 @@ get_prompt(void)
 int 
 interactive_mode(char **buf, ssize_t *nbuf)
 {
+    size_t cap = 0;
+    size_t len = 0;
     get_prompt();
-    return read_line(buf, nbuf, stdin);
+    return read_line(buf, &cap, &len, stdin);
 }
 
 int 
