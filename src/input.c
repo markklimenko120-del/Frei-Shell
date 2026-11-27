@@ -60,16 +60,22 @@ script_size(int fd)
     return -1;
 }
 
-FILE *
+int 
 open_script(const char *script_name)
 {
     int fd = open(script_name, O_RDONLY);
     if (fd == -1) 
     {
         fprintf(stderr, "error: cannot open script\n");
-        return NULL;
+        return -1;
     }
 
+    return 0;
+}
+
+FILE *
+fdopen_script(int fd)
+{
     FILE *fp = fdopen(fd, "r");
     if (fp == NULL)
     {
