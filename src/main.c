@@ -6,18 +6,17 @@
 
 void get_prompt(void);
 int test_tokenisator(char **buf);
-int interactive_mode(char **buf, ssize_t *nbuf);
+int interactive_mode(char **buf);
 
 int 
 main(void)
 {
     char *buffer;
-    ssize_t nbuffer = 0;
     int terminal_use = isatty(STDIN_FILENO) ? 1 : 0;
 
     if (terminal_use)
     {
-        while (interactive_mode(&buffer, &nbuffer) >= 0)
+        while (interactive_mode(&buffer) >= 0)
         {
             test_tokenisator(&buffer);
         }
@@ -33,7 +32,7 @@ get_prompt(void)
 }
 
 int 
-interactive_mode(char **buf, ssize_t *nbuf)
+interactive_mode(char **buf)
 {
     size_t cap = 0;
     size_t len = 0;

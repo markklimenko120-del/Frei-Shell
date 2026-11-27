@@ -1,4 +1,3 @@
-#include <endian.h>
 #define _POSIX_C_SOURCE 200809L
 #include <sys/types.h>
 #include <stddef.h>
@@ -67,7 +66,7 @@ get_script_fd(const char *script_name)
     int fd = open(script_name, O_RDONLY);
     if (fd == -1) 
     {
-        fprintf(stderr, "error: cannot open script");
+        fprintf(stderr, "error: cannot open script\n");
         return -1;
     }
     return fd;
