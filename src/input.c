@@ -1,3 +1,4 @@
+#include <endian.h>
 #define _POSIX_C_SOURCE 200809L
 #include <sys/types.h>
 #include <stddef.h>
@@ -58,4 +59,16 @@ script_size(int fd)
     else if (S_ISFIFO(st.st_mode)) fprintf(stderr, "error: it's the fifo\n");
     else if (S_ISSOCK(st.st_mode)) fprintf(stderr, "error: it's the socket\n");
     return -1;
+}
+
+int 
+get_script_fd(const char *script_name)
+{
+    int fd = open(script_name, O_RDONLY);
+    if (fd == -1) 
+    {
+        fprintf(stderr, "error: cannot open script");
+        return -1;
+    }
+    return fd;
 }
