@@ -1,18 +1,50 @@
 #include <stdio.h>
+#include <unistd.h>
 #include "parser.h"
+#include "input.h"
 
-#define TEST_BUF "echo hello world" 
+void get_prompt(void);
+int test_tokenisator(char **buf);
+int interactive_mode(char **buf, ssize_t *nbuf);
 
 int 
 main(void)
 {
-    char s[1024] = TEST_BUF;
-    char *cmd = s;
+    char *buffer;
+    ssize_t nbuffer = 0;
+    int terminal_use = isatty(STDIN_FILENO) ? 1 : 0;
 
-    char **tokens = get_tokens(cmd);
+    if (terminal_use)
+    {
+        while (interactive_mode(&buffer, &nbuffer) >= 0)
+        {
+            test_tokenisator(&buffer);
+        }
+    }
 
-    if (!tokens) {return 0;}
-    for (int i = 0; tokens[i]; i++) 
+    return 0;
+}
+
+void 
+get_prompt(void)
+{
+    write(2, "$ ", 2);
+}
+
+int 
+interactive_mode(char **buf, ssize_t *nbuf)
+{
+    get_prompt();
+    return read_line(buf, nbuf, stdin);
+}
+
+int 
+test_tokenisator(char **buf)
+{
+    char **tokens = get_tokens(*buf);
+    if (!tokens) return 0;
+
+    for (int i = 0; tokens[i]; i++)
     {
         printf("TOKEN #%d: %s\n", i, tokens[i]);
     }
