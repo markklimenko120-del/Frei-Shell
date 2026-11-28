@@ -14,13 +14,23 @@ main(void)
 {
     char *buffer;
     int terminal_use = isatty(STDIN_FILENO) ? 1 : 0;
+    char *script_name = "test.sh";
 
-    if (terminal_use)
+    if (script_name)
+    {
+        if (non_interactive_mode(&buffer, script_name) == -1) return -1;
+        test_tokenisator(&buffer);
+    }
+    else if (terminal_use)
     {
         while (interactive_mode(&buffer) >= 0)
         {
             test_tokenisator(&buffer);
         }
+    }
+    else  
+    {
+        if (non_interactive_mode(&buffer, script_name) == -1) return -1;
     }
 
     return 0;
@@ -65,6 +75,17 @@ non_interactive_mode(char **buf, char *script_name)
         fp = stdin;
         scr_size = -1;
     }
+
+    while (!feof(fp))
+    {
+        if (ferror(fp))
+        {
+            fprintf(stderr, "error: cannot read");
+            return -1;
+        }
+        read_line(buf, &cap, &len, fp);
+    }
+    return 0;
 }
 
 int 

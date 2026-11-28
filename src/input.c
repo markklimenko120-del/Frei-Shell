@@ -70,7 +70,7 @@ open_script(const char *script_name)
         return -1;
     }
 
-    return 0;
+    return fd;
 }
 
 FILE *
