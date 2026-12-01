@@ -3,12 +3,19 @@
 #include <unistd.h>
 #include "parser.h"
 #include "input.h"
+#include "handle_args.h"
 
 int test_tokenisator(char **buf);
 
 int 
-main(void)
+main(int argc, char *argv[])
 {
+    if (argc > 1)
+    {
+        int args_res = handle_args(argc, argv);
+        if (args_res <= 2) return 0;
+    }
+
     char *buffer;
     int terminal_use = isatty(STDIN_FILENO) ? 1 : 0;
     char *script_name = NULL;
