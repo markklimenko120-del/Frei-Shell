@@ -1,5 +1,7 @@
 #include <getopt.h>
-#include <stdio.h>
+#include <unistd.h>
+#include <stdlib.h>
+#include "handle_args.h"
 
 #define HELP_MSG \
     "Frei Shell\n"                                            \
@@ -12,35 +14,33 @@
     "Report bugs to: <https://github.com/markklimenko120-del/Frei-Shell/issues>\n"
 
 #define VERSION_MSG \
-    "Frei Shell, version 0.1.0\n"
+    "Frei Shell, version 0.1.1-alpha\n"
 
-enum {
-    HELP_OPT = 0,
-    VERSION_OPT = 1,
-};
 
-int 
+
+args_res *
 handle_args(int argc, char *argv[])
 {
     int opt;
+    args_res *ret = malloc(sizeof(args_res));
     static struct option long_options[] = {
         {"help", no_argument, 0, 'h'},
         {"version", no_argument, 0, 'V'}
-    };
+    }; 
 
-    while ((opt = getopt_long(argc,argv, "hV", long_options, 0)) != -1)
+    while ((opt = getopt_long(argc, argv, "hV", long_options, 0)) != -1)
     {
-        switch (opt)
+        switch (opt) 
         {
             case 'h':
-                printf(HELP_MSG);
-                return HELP_OPT;
-            
+                write(STDIN_FILENO, HELP_MSG, sizeof(HELP_MSG));
+                ret->mask |= HELP_OPT;
+                return ret;
             case 'V':
-                printf(VERSION_MSG);
-                return VERSION_OPT;
+                write(STDIN_FILENO, VERSION_MSG, sizeof(VERSION_MSG));
+                ret->mask |= VERSION_OPT;
+                return ret;
         }
     }
-    return -1;
+    return ret;
 }
-

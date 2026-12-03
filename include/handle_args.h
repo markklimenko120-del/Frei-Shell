@@ -1,10 +1,15 @@
 #ifndef HANDLE_ARGS_H
 #define HANDLE_ARGS_H
-#include <cstdint>
+#include <stdint.h>
+enum {
+    HELP_OPT = 1u << 0,
+    VERSION_OPT = 1u << 1,
+    SCRIPT_OPT = 1u << 2,
+};
 typedef struct {
     uint16_t mask;
     char *script;
 } args_res;
 
-int handle_args(int argc, char *argv[]);
+args_res * handle_args(int argc, char *argv[]);
 #endif /* HANDLE_ARGS_H*/

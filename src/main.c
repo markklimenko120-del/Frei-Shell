@@ -12,10 +12,9 @@ main(int argc, char *argv[])
 {
     if (argc > 1)
     {
-        int args_res = handle_args(argc, argv);
-        if (args_res <= 2) return 0;
+        args_res *res = handle_args(argc, argv);
+        if (res->mask & (HELP_OPT | VERSION_OPT)) return 0;
     }
-
     char *buffer;
     int terminal_use = isatty(STDIN_FILENO) ? 1 : 0;
     char *script_name = NULL;
