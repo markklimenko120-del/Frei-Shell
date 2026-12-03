@@ -10,14 +10,16 @@ int test_tokenisator(char **buf);
 int 
 main(int argc, char *argv[])
 {
+    char *script_name = NULL;
     if (argc > 1)
     {
         args_res *res = handle_args(argc, argv);
+        if (res->mask & UNKNOW_OPT) return -1;
         if (res->mask & (HELP_OPT | VERSION_OPT)) return 0;
+        script_name = res->script ? res->script : NULL;
     }
     char *buffer;
     int terminal_use = isatty(STDIN_FILENO) ? 1 : 0;
-    char *script_name = NULL;
 
     if (script_name)
     {

@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <getopt.h>
 #include <unistd.h>
 #include <stdlib.h>
@@ -28,7 +29,7 @@ handle_args(int argc, char *argv[])
         {"version", no_argument, 0, 'V'}
     }; 
 
-    while ((opt = getopt_long(argc, argv, "hV", long_options, 0)) != -1)
+    while ((opt = getopt_long(argc, argv, "hVc:", long_options, 0)) != -1)
     {
         switch (opt) 
         {
@@ -40,6 +41,13 @@ handle_args(int argc, char *argv[])
                 write(STDIN_FILENO, VERSION_MSG, sizeof(VERSION_MSG));
                 ret->mask |= VERSION_OPT;
                 return ret;
+            case 'c':
+                ret->mask |= SCRIPT_OPT;
+                ret->script = optarg;
+                break;
+            default:
+                ret->mask |= UNKNOW_OPT;
+                break;
         }
     }
     return ret;

@@ -5,6 +5,7 @@ enum {
     HELP_OPT = 1u << 0,
     VERSION_OPT = 1u << 1,
     SCRIPT_OPT = 1u << 2,
+    UNKNOW_OPT = 1u << 3,
 };
 typedef struct {
     uint16_t mask;
