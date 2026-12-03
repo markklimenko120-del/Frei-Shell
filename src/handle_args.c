@@ -15,7 +15,7 @@
     "Report bugs to: <https://github.com/markklimenko120-del/Frei-Shell/issues>\n"
 
 #define VERSION_MSG \
-    "Frei Shell, version 0.1.1-alpha\n"
+    "Frei Shell, version 0.1.1\n"
 
 
 
