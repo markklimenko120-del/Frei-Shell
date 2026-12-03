@@ -50,5 +50,6 @@ handle_args(int argc, char *argv[])
                 break;
         }
     }
+    if (ret->script == NULL) ret->script = argv[optind];
     return ret;
 }
