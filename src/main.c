@@ -1,7 +1,8 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <unistd.h>
-#include "parser.h"
+#include <stdlib.h>
+#include "tokenisator.h"
 #include "input.h"
 #include "handle_args.h"
 
@@ -25,6 +26,7 @@ main(int argc, char *argv[])
     {
         if (non_interactive_mode(&buffer, script_name) == -1) return -1;
         test_tokenisator(&buffer);
+        free(buffer);
     }
     else if (terminal_use)
     {
