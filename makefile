@@ -1,0 +1,22 @@
+.PHONY: build
+.PHONY: clean
+
+CC = clang
+CFLAGS := -std=c99 -Wall -Wextra -g -O0 -Wpedantic -Wshadow -Wvla -Wno-non-literal-null-conversion 
+CINCLUDE = -Iinclude
+OBJS := build/main.o build/input.o build/tokenisator.o build/handle_args.o 
+
+frsh: $(OBJS)
+	$(CC) -o $@ $^
+
+build/%.o: src/%.c | build
+	$(CC) $(CFLAGS) $(CINCLUDE) -c $< -o $@
+
+build/%.o: src/parser/%.c | build
+	$(CC) $(CFLAGS) $(CINCLUDE) -c $< -o $@
+build:
+	mkdir -p build
+
+clean:
+	rm -rf build
+	rm -f frsh
