@@ -3,12 +3,16 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-enum {SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"'};
+enum {
+    SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"', BACKTICK = '`',
+    PARENTHESES = ')', CURLY_BRACKETS = '}',
+};
 
 char * add_token(char *dest, char **token_num, const char *start_token, size_t len);
 char * handle_token(const unsigned char *s, const unsigned char *start_token, const char *buf);
 char * handle_operator(unsigned char *current_p, const unsigned char *start_p);
 char * handle_quotes(const unsigned char *s, const char *buf, const char c_quotes);
+char * handle_brackets(const unsigned char *s, const unsigned char *buf, char c_brackets);
 char * skip_spaces(const unsigned char *s);
 char * skip_comments(const unsigned char *s);
 int sh_isspace(const unsigned char c);
@@ -19,6 +23,7 @@ get_tokens(const char *src)
 {
     if (!src || *src == '\0') return NULL;
     const char *start_token = src;
+    const char *tmp;
     const char *end_token = src;
     size_t len_token;
     size_t len_tokens = 15;
@@ -39,6 +44,12 @@ get_tokens(const char *src)
 
     while(*start_token)
     {
+        if ((tmp = skip_spaces((unsigned char *)start_token)) > start_token)
+        {
+            current_buf_p = add_token(current_buf_p, &(tokens[count_tokens]), start_token, 1);
+            count_tokens++;
+            start_token = tmp;
+        }
         start_token = skip_spaces((unsigned char *)start_token);
         if ((unsigned char)*start_token == '#') start_token = skip_comments((unsigned char*)start_token);
         end_token = handle_token((unsigned char *)start_token, (unsigned char *)start_token, buf);
@@ -79,8 +90,9 @@ handle_token(const unsigned char *s, const unsigned char *start_token, const cha
         switch (*s) 
         {
             case '\\': ++s; break;
-            case '\'': s = (const unsigned char *)handle_quotes(s, buf, '\''); break;
-            case '"': s = (const unsigned char *)handle_quotes(s, buf, '"'); break;
+            case '\'': s = (const unsigned char *)handle_quotes(s, buf, SINGLE_QUOTES); break;
+            case '"': s = (const unsigned char *)handle_quotes(s, buf, DOUBLE_QUOTES); break;
+            case '`': s = (const unsigned char *)handle_quotes(s, buf, BACKTICK); break;
             case '\n': if (s <= start_token) s++; return (char *)s;
             case '(': if (s <= start_token) s++; return (char *)s;
             case ')': if (s <= start_token) s++; return (char *)s;
@@ -90,6 +102,11 @@ handle_token(const unsigned char *s, const unsigned char *start_token, const cha
             case '&': s = (const unsigned char *)handle_operator((unsigned char *)s, start_token); return (char *)s;
             case '|': s = (const unsigned char *)handle_operator((unsigned char *)s, start_token); return (char *)s;
             case ';': s = (const unsigned char *)handle_operator((unsigned char *)s, start_token); return (char *)s;
+
+            case '$':
+                if (*(s + 1) && *(s + 1) == '(') s = (const unsigned char *)handle_brackets(s, start_token, PARENTHESES);
+                if (*(s + 1) && *(s + 1) == '{') s = (const unsigned char *)handle_brackets(s, start_token, CURLY_BRACKETS);
+                break;
         }
     }
     return (char *)s;
@@ -98,7 +115,7 @@ handle_token(const unsigned char *s, const unsigned char *start_token, const cha
 int 
 sh_isspace(const unsigned char c)
 {
-    return c == ' ' || (c != '\n' && c - '\t' < 5);
+    return c != '\0' && (c == ' ' || (c != '\n' && c - '\t' < 5));
 }
 
 char *
@@ -127,9 +144,38 @@ handle_quotes(const unsigned char *s, const char *buf, const char c_quotes)
             return (char *)s;
         }
         
-        if (c_quotes == '"' && *s == '\\') s++;
+        if ((c_quotes == '"' || c_quotes == '`') && *s == '\\') s++;
     }
 
+    return (char *)s;
+}
+
+char *
+handle_brackets(const unsigned char *s, const unsigned char *buf, char c_brackets)
+{
+    s += 2;
+    int count = 1;
+    char need_c;
+    if (c_brackets == CURLY_BRACKETS) need_c = '{';
+    else need_c = '(';
+
+    for(;;s++)
+    {
+        if (*s == '\0')
+        {
+            fprintf(stderr, "frsh: parsing '%s' : missing closing )\n", buf);
+            return NULL;
+        }
+
+        else if (*s == c_brackets)
+        {
+            count--;
+            if (count == 0) return (char *)s;
+        }
+
+        else if (*s == need_c) count++;
+    }
+    s++;
     return (char *)s;
 }
 

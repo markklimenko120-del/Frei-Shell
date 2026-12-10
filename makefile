@@ -4,7 +4,7 @@
 CC = clang
 CFLAGS := -std=c99 -Wall -Wextra -g -O0 -Wpedantic -Wshadow -Wvla -Wno-non-literal-null-conversion 
 CINCLUDE = -Iinclude
-OBJS := build/main.o build/input.o build/tokenisator.o build/handle_args.o 
+OBJS := build/main.o build/input.o build/tokenisator.o build/handle_args.o build/lexer.o
 
 frsh: $(OBJS)
 	$(CC) -o $@ $^

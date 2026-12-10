@@ -1,0 +1,47 @@
+#ifndef LEXER_H
+#define LEXER_H
+#include <stdint.h>
+typedef enum 
+{
+    OPERATOR_UNKNOW = -1,
+    OPERATOR_PIPE, // |
+    OPERATOR_ORIF, // ||
+    OPERATOR_AMP, // &
+    OPERATOR_ANDIF, // &&
+    OPERATOR_SEMI, // ;
+    OPERATOR_DSEMI, // ;;
+    OPERATOR_LPAREN, // (
+    OPERATOR_RPAREN, // )
+
+    OPERATOR_LESS, // <
+    OPERATOR_GREAT, // >
+    OPERATOR_DGREAT, // >>
+    OPERATOR_DLESS, // <<
+    OPERATOR_DLESSDASH, // <<-
+    OPERATOR_LESSAND, // <&
+    OPERATOR_GREATAND, // >&
+    OPERATOR_LESSGREAT, // <>
+    OPERATOR_CLOBBER, // >|
+} operators_type;
+
+typedef enum 
+{
+    WORD,
+    IO_REDIR,
+    NEWLINE,
+    Eof,
+    OPERATOR,
+} token_type;
+
+typedef struct 
+{
+    token_type type;
+    union 
+    {
+        const char *Word;
+        operators_type Operator;
+        uint32_t IO;
+    } is;
+} token;
+token ** lexing_tokens(const char **non_handled_tokens);
+#endif
