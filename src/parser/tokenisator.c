@@ -19,6 +19,7 @@ get_tokens(const char *src)
 {
     if (!src || *src == '\0') return NULL;
     const char *start_token = src;
+    const char *tmp;
     const char *end_token = src;
     size_t len_token;
     size_t len_tokens = 15;
@@ -39,6 +40,12 @@ get_tokens(const char *src)
 
     while(*start_token)
     {
+        if ((tmp = skip_spaces((unsigned char *)start_token)) > start_token)
+        {
+            current_buf_p = add_token(current_buf_p, &(tokens[count_tokens]), start_token, 1);
+            count_tokens++;
+            start_token = tmp;
+        }
         start_token = skip_spaces((unsigned char *)start_token);
         if ((unsigned char)*start_token == '#') start_token = skip_comments((unsigned char*)start_token);
         end_token = handle_token((unsigned char *)start_token, (unsigned char *)start_token, buf);
