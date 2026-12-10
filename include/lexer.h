@@ -33,15 +33,17 @@ typedef enum
     OPERATOR,
 } token_type;
 
+typedef union 
+{
+    const char *Word;
+    operators_type Operator;
+    int32_t IO;
+} token_data;
 typedef struct 
 {
     token_type type;
-    union 
-    {
-        const char *Word;
-        operators_type Operator;
-        uint32_t IO;
-    } is;
+    token_data is; 
 } token;
+
 token ** lexing_tokens(const char **non_handled_tokens);
 #endif

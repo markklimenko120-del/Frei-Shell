@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include "utils.h"
+
 enum {
     SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"', BACKTICK = '`',
     PARENTHESES = ')', CURLY_BRACKETS = '}',
@@ -15,7 +17,6 @@ char * handle_quotes(const unsigned char *s, const char *buf, const char c_quote
 char * handle_brackets(const unsigned char *s, const unsigned char *buf, char c_brackets);
 char * skip_spaces(const unsigned char *s);
 char * skip_comments(const unsigned char *s);
-int sh_isspace(const unsigned char c);
 void tokens_grow(size_t *curr_max_tok, char ***tokens, char **buf);
 
 char  **
@@ -28,19 +29,13 @@ get_tokens(const char *src)
     size_t len_token;
     size_t len_tokens = 15;
     size_t count_tokens = 0;
-    char **tokens = malloc(sizeof(char *) * (len_tokens + 1));
-    if (tokens == NULL)
-    {
-        perror("malloc failed");
-        return NULL;
-    }
+    char **tokens;
+    if ((tokens = sh_malloc(sizeof(char *) * (len_tokens + 1))) == NULL) return NULL;
+
     char *buf = malloc(strlen(src) + len_tokens);
-    char *current_buf_p = buf;
-    if (buf == NULL)
-    {
-        perror("malloc failed");
-        return NULL;
-    }
+    if ((buf = sh_malloc(strlen(src) + len_tokens)) == NULL) return NULL;
+
+    char *current_buf_p;
 
     while(*start_token)
     {
@@ -110,12 +105,6 @@ handle_token(const unsigned char *s, const unsigned char *start_token, const cha
         }
     }
     return (char *)s;
-}
-
-int 
-sh_isspace(const unsigned char c)
-{
-    return c != '\0' && (c == ' ' || (c != '\n' && c - '\t' < 5));
 }
 
 char *

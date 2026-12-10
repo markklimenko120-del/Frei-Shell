@@ -5,63 +5,59 @@
 #include <stdlib.h>
 #include "lexer.h"
 #include "tokenisator.h"
+#include "utils.h"
 
 operators_type check_operator(const char *tkn);
 int32_t check_io_redir(const char *tkn);
-token * getOperatorToken(operators_type type);
-token * getIoRedirToken(uint32_t io);
-token * getWordToken(const char *tkn);
-token * getNewLineToken(void);
-token * getEofToken(void);
+token * getToken(token_type type, token_data tkn_data);
 
 token **
 lexing_tokens(const char **non_handled_tokens)
 {
     size_t tok_num = 0;
     size_t Htok_num = 0;
-    operators_type op_type;
-    int32_t io;
-    token **tokens = malloc(sizeof(token *) * 50);
-    if (tokens == NULL)
-    {
-        perror("non malloc");
-        return NULL;
-    }
+    token_data tkn_data;
+    tkn_data.IO = 0;
+    token **tokens;
+    if ((tokens = sh_malloc(sizeof(token *) * 50)) == NULL) return NULL;
 
     if (non_handled_tokens != NULL)
     {
         while (non_handled_tokens[tok_num])
         {
-            if ((op_type = check_operator(non_handled_tokens[tok_num])) != OPERATOR_UNKNOW) /* Operator */
+            if ((tkn_data.Operator = check_operator(non_handled_tokens[tok_num])) != OPERATOR_UNKNOW) /* Operator */
             {
-                if ((tokens[Htok_num] = getOperatorToken(op_type)) == NULL) return NULL;
+                if ((tokens[Htok_num] = getToken(OPERATOR, tkn_data)) == NULL) return NULL;
                 tok_num++, Htok_num++;
             }
-            else if (                                                                            /* Io Redir */
+            else if (                                                                                     /* Io Redir */
                 non_handled_tokens[tok_num + 1] &&
                 !sh_isspace((const unsigned char )*non_handled_tokens[tok_num + 1]) && 
                 (*(non_handled_tokens[tok_num + 1]) == '>' || *(non_handled_tokens[tok_num + 1]) == '<') &&
-                (io = check_io_redir(non_handled_tokens[tok_num])) != -1
+                (tkn_data.IO = check_io_redir(non_handled_tokens[tok_num])) != -1
             ) 
             {
-                if ((tokens[Htok_num] = getIoRedirToken((uint32_t)io)) == NULL) return NULL;
+                tkn_data.IO = 0;
+                if ((tokens[Htok_num] = getToken(IO_REDIR, tkn_data)) == NULL) return NULL;
                 tok_num++, Htok_num++;
             }
-            else if (*(non_handled_tokens[tok_num]) == '\n')                                    /* New Line */
+            else if (*(non_handled_tokens[tok_num]) == '\n')                                               /* New Line */
             {
-                if ((tokens[Htok_num] = getNewLineToken()) == NULL) return NULL;
+                tkn_data.IO = 0;
+                if ((tokens[Htok_num] = getToken(NEWLINE, tkn_data)) == NULL) return NULL;
                 tok_num++, Htok_num++;
             }
-            else if (sh_isspace((const unsigned char)*non_handled_tokens[tok_num])) tok_num++;/* Space */
-            else                                                                                 /* Word */
+            else if (sh_isspace((const unsigned char)*non_handled_tokens[tok_num])) tok_num++;           /* Space */
+            else                                                                                            /* Word */
             {
-                if ((tokens[Htok_num] = getWordToken(non_handled_tokens[tok_num])) == NULL) return NULL;
+                tkn_data.Word = non_handled_tokens[tok_num];
+                if ((tokens[Htok_num] = getToken(WORD, tkn_data)) == NULL) return NULL;
                 tok_num++, Htok_num++;
             }
         }
     }
-
-    if((tokens[Htok_num] = getEofToken()) == NULL) return NULL;
+    tkn_data.IO = 0;
+    if((tokens[Htok_num] = getToken(Eof, tkn_data)) == NULL) return NULL;
     return tokens; 
 }
 
@@ -139,72 +135,11 @@ check_io_redir(const char *tkn)
 }
 
 token *
-getOperatorToken(operators_type type)
+getToken(token_type type, token_data tkn_data)
 {
-    token *ret = malloc(sizeof(token));
-    if (ret == NULL) 
-    {
-        perror("non malloc");
-        return NULL;
-    }
-    ret->type = OPERATOR;
-    ret->is.Operator = type;
-    return ret;
-} 
-
-token *
-getIoRedirToken(uint32_t io)
-{
-    token *ret = malloc(sizeof(token));
-    if (ret == NULL) 
-    {
-        perror("non malloc");
-        return NULL;
-    }
-    ret->type = IO_REDIR;
-    ret->is.IO = io;
-    return ret;
-}
-
-token *
-getWordToken(const char *tkn)
-{
-    token *ret = malloc(sizeof(token));
-    if (ret == NULL) 
-    {
-        perror("non malloc");
-        return NULL;
-    }
-    ret->type = WORD;
-    ret->is.Word = tkn;
-    return ret;
-}
-
-token *
-getNewLineToken(void)
-{
-
-    token *ret = malloc(sizeof(token));
-    if (ret == NULL) 
-    {
-        perror("non malloc");
-        return NULL;
-    }
-    ret->type = NEWLINE;
-    ret->is.Word = NULL;
-    return ret;
-}
-
-token *
-getEofToken(void)
-{
-    token *ret = malloc(sizeof(token));
-    if (ret == NULL) 
-    {
-        perror("non malloc");
-        return NULL;
-    }
-    ret->type = Eof;
-    ret->is.Word = NULL;
+    token *ret; 
+    if ((ret = sh_malloc(sizeof(token))) == NULL) return NULL;
+    ret->type = type;
+    ret->is = tkn_data;
     return ret;
 }
