@@ -1,6 +1,39 @@
+#include <inttypes.h>
 #include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include "lexer.h"
 
+operators_type check_operator(char *tkn);
+token * getOperatorToken(operators_type type);
+token * getEofToken(void);
+
+token **
+lexing_tokens(char **non_handled_tokens)
+{
+    size_t tok_num = 0;
+    operators_type op_type;
+    token **tokens = malloc(sizeof(token *) * 50);
+    if (tokens == NULL)
+    {
+        perror("non malloc");
+        return NULL;
+    }
+
+    if (non_handled_tokens != NULL)
+    {
+        for (; non_handled_tokens[tok_num]; tok_num++)
+        {
+            if ((op_type = check_operator(non_handled_tokens[tok_num])) != OPERATOR_UNKNOW)
+            {
+                if ((tokens[tok_num] = getOperatorToken(op_type)) == NULL) return NULL;
+            }
+        }
+    }
+
+    if((tokens[tok_num] = getEofToken()) == NULL) return NULL;
+    return tokens; 
+}
 
 operators_type check_less_op(char *less_op, char next_c);
 operators_type check_great_op(char next_c);
@@ -61,4 +94,32 @@ check_great_op(char next_c)
         else return OPERATOR_UNKNOW;
     }
     else return OPERATOR_GREAT;
+}
+
+token *
+getOperatorToken(operators_type type)
+{
+    token *ret = malloc(sizeof(token));
+    if (ret == NULL) 
+    {
+        perror("non malloc");
+        return NULL;
+    }
+    ret->type = OPERATOR;
+    ret->is.Operator = type;
+    return ret;
+} 
+
+token *
+getEofToken(void)
+{
+    token *ret = malloc(sizeof(token));
+    if (ret == NULL) 
+    {
+        perror("non malloc");
+        return NULL;
+    }
+    ret->type = Eof;
+    ret->is.Word = NULL;
+    return ret;
 }
