@@ -3,13 +3,16 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-enum {SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"'};
+enum {
+    SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"',
+    PARENTHESES = ')', CURLY_BRACKETS = '}',
+};
 
 char * add_token(char *dest, char **token_num, const char *start_token, size_t len);
 char * handle_token(const unsigned char *s, const unsigned char *start_token, const char *buf);
 char * handle_operator(unsigned char *current_p, const unsigned char *start_p);
 char * handle_quotes(const unsigned char *s, const char *buf, const char c_quotes);
-char * handle_cmdsub_and_arith(const unsigned char *s, const unsigned char *buf, int count);
+char * handle_brackets(const unsigned char *s, const unsigned char *buf, char c_brackets);
 char * skip_spaces(const unsigned char *s);
 char * skip_comments(const unsigned char *s);
 int sh_isspace(const unsigned char c);
@@ -100,11 +103,8 @@ handle_token(const unsigned char *s, const unsigned char *start_token, const cha
             case ';': s = (const unsigned char *)handle_operator((unsigned char *)s, start_token); return (char *)s;
 
             case '$':
-                if (*(s + 1) && *(s + 1) == '(')
-                {
-                    if (*(s + 2) && *(s + 2) == '(') s = (const unsigned char *)handle_cmdsub_and_arith((unsigned char *)s, start_token, 2);
-                    else s = (const unsigned char *) handle_cmdsub_and_arith(s, start_token, 1);
-                }
+                if (*(s + 1) && *(s + 1) == '(') s = (const unsigned char *)handle_brackets(s, start_token, PARENTHESES);
+                if (*(s + 1) && *(s + 1) == '{') s = (const unsigned char *)handle_brackets(s, start_token, CURLY_BRACKETS);
                 break;
         }
     }
@@ -150,9 +150,14 @@ handle_quotes(const unsigned char *s, const char *buf, const char c_quotes)
 }
 
 char *
-handle_cmdsub_and_arith(const unsigned char *s, const unsigned char *buf, int count)
+handle_brackets(const unsigned char *s, const unsigned char *buf, char c_brackets)
 {
-    s += 1 + count;
+    s += 2;
+    int count = 1;
+    char need_c;
+    if (c_brackets == CURLY_BRACKETS) need_c = '{';
+    else need_c = '(';
+
     for(;;s++)
     {
         if (*s == '\0')
@@ -161,15 +166,15 @@ handle_cmdsub_and_arith(const unsigned char *s, const unsigned char *buf, int co
             return NULL;
         }
 
-        else if (*s == ')')
+        else if (*s == c_brackets)
         {
             count--;
             if (count == 0) return (char *)s;
         }
 
-        else if (*s == '(') count++;
+        else if (*s == need_c) count++;
     }
-    s += count;
+    s++;
     return (char *)s;
 }
 
