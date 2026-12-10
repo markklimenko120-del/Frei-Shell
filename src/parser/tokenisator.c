@@ -4,7 +4,7 @@
 #include <string.h>
 #include <unistd.h>
 enum {
-    SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"',
+    SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"', BACKTICK = '`',
     PARENTHESES = ')', CURLY_BRACKETS = '}',
 };
 
@@ -90,8 +90,9 @@ handle_token(const unsigned char *s, const unsigned char *start_token, const cha
         switch (*s) 
         {
             case '\\': ++s; break;
-            case '\'': s = (const unsigned char *)handle_quotes(s, buf, '\''); break;
-            case '"': s = (const unsigned char *)handle_quotes(s, buf, '"'); break;
+            case '\'': s = (const unsigned char *)handle_quotes(s, buf, SINGLE_QUOTES); break;
+            case '"': s = (const unsigned char *)handle_quotes(s, buf, DOUBLE_QUOTES); break;
+            case '`': s = (const unsigned char *)handle_quotes(s, buf, BACKTICK); break;
             case '\n': if (s <= start_token) s++; return (char *)s;
             case '(': if (s <= start_token) s++; return (char *)s;
             case ')': if (s <= start_token) s++; return (char *)s;
@@ -143,7 +144,7 @@ handle_quotes(const unsigned char *s, const char *buf, const char c_quotes)
             return (char *)s;
         }
         
-        if (c_quotes == '"' && *s == '\\') s++;
+        if ((c_quotes == '"' || c_quotes == '`') && *s == '\\') s++;
     }
 
     return (char *)s;
