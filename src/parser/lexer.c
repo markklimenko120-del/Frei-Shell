@@ -6,6 +6,7 @@
 
 operators_type check_operator(char *tkn);
 token * getOperatorToken(operators_type type);
+token * getNewLineToken(void);
 token * getEofToken(void);
 
 token **
@@ -27,6 +28,10 @@ lexing_tokens(char **non_handled_tokens)
             if ((op_type = check_operator(non_handled_tokens[tok_num])) != OPERATOR_UNKNOW)
             {
                 if ((tokens[tok_num] = getOperatorToken(op_type)) == NULL) return NULL;
+            }
+            else if (*(non_handled_tokens[tok_num]) == '\n')
+            {
+                if ((tokens[tok_num] = getNewLineToken()) == NULL) return NULL;
             }
         }
     }
@@ -109,6 +114,21 @@ getOperatorToken(operators_type type)
     ret->is.Operator = type;
     return ret;
 } 
+
+token *
+getNewLineToken(void)
+{
+
+    token *ret = malloc(sizeof(token));
+    if (ret == NULL) 
+    {
+        perror("non malloc");
+        return NULL;
+    }
+    ret->type = NEWLINE;
+    ret->is.Word = NULL;
+    return ret;
+}
 
 token *
 getEofToken(void)
