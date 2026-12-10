@@ -9,6 +9,7 @@ char * add_token(char *dest, char **token_num, const char *start_token, size_t l
 char * handle_token(const unsigned char *s, const unsigned char *start_token, const char *buf);
 char * handle_operator(unsigned char *current_p, const unsigned char *start_p);
 char * handle_quotes(const unsigned char *s, const char *buf, const char c_quotes);
+char * handle_cmdsub_and_arith(const unsigned char *s, const unsigned char *buf, int count);
 char * skip_spaces(const unsigned char *s);
 char * skip_comments(const unsigned char *s);
 int sh_isspace(const unsigned char c);
@@ -97,6 +98,14 @@ handle_token(const unsigned char *s, const unsigned char *start_token, const cha
             case '&': s = (const unsigned char *)handle_operator((unsigned char *)s, start_token); return (char *)s;
             case '|': s = (const unsigned char *)handle_operator((unsigned char *)s, start_token); return (char *)s;
             case ';': s = (const unsigned char *)handle_operator((unsigned char *)s, start_token); return (char *)s;
+
+            case '$':
+                if (*(s + 1) && *(s + 1) == '(')
+                {
+                    if (*(s + 2) && *(s + 2) == '(') s = (const unsigned char *)handle_cmdsub_and_arith((unsigned char *)s, start_token, 2);
+                    else s = (const unsigned char *) handle_cmdsub_and_arith(s, start_token, 1);
+                }
+                break;
         }
     }
     return (char *)s;
@@ -137,6 +146,30 @@ handle_quotes(const unsigned char *s, const char *buf, const char c_quotes)
         if (c_quotes == '"' && *s == '\\') s++;
     }
 
+    return (char *)s;
+}
+
+char *
+handle_cmdsub_and_arith(const unsigned char *s, const unsigned char *buf, int count)
+{
+    s += 1 + count;
+    for(;;s++)
+    {
+        if (*s == '\0')
+        {
+            fprintf(stderr, "frsh: parsing '%s' : missing closing )\n", buf);
+            return NULL;
+        }
+
+        else if (*s == ')')
+        {
+            count--;
+            if (count == 0) return (char *)s;
+        }
+
+        else if (*s == '(') count++;
+    }
+    s += count;
     return (char *)s;
 }
 
