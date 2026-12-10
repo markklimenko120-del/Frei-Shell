@@ -61,7 +61,7 @@ lexing_tokens(const char **non_handled_tokens)
         }
     }
 
-    if((tokens[tok_num] = getEofToken()) == NULL) return NULL;
+    if((tokens[Htok_num] = getEofToken()) == NULL) return NULL;
     return tokens; 
 }
 

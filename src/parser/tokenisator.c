@@ -105,7 +105,7 @@ handle_token(const unsigned char *s, const unsigned char *start_token, const cha
 int 
 sh_isspace(const unsigned char c)
 {
-    return c == ' ' || (c != '\n' && c - '\t' < 5);
+    return c != '\0' && (c == ' ' || (c != '\n' && c - '\t' < 5));
 }
 
 char *

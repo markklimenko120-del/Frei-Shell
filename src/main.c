@@ -62,7 +62,6 @@ int
 test_lexer(char *buf)
 {
     const char **tokens = (const char **)get_tokens(buf);
-    if (!tokens) return 1;
 
     token **handled_tokens = lexing_tokens(tokens);
     if (!handled_tokens) return 1;
