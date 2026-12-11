@@ -30,7 +30,7 @@ lexing_tokens(string *non_handled_tokens)
                 if ((tokens[Htok_num] = getToken(OPERATOR, data)) == NULL) return NULL;
                 tok_num++, Htok_num++;
             }
-            else if (                                                                            /* Io Redir */
+            else if (                                                                                     /* Io Redir */
                 non_handled_tokens[tok_num + 1] &&
                 !sh_isspace((const unsigned char )*non_handled_tokens[tok_num + 1]) && 
                 (*(non_handled_tokens[tok_num + 1]) == '>' || *(non_handled_tokens[tok_num + 1]) == '<') &&
@@ -40,13 +40,13 @@ lexing_tokens(string *non_handled_tokens)
                 if ((tokens[Htok_num] = getToken(IO_REDIR, data)) == NULL) return NULL;
                 tok_num++, Htok_num++;
             }
-            else if (*(non_handled_tokens[tok_num]) == '\n')                                    /* New Line */
+            else if (*(non_handled_tokens[tok_num]) == '\n')                                               /* New Line */
             {
                 if ((tokens[Htok_num] = getToken(NEWLINE, data)) == NULL) return NULL;
                 tok_num++, Htok_num++;
             }
-            else if (sh_isspace((const unsigned char)*non_handled_tokens[tok_num])) tok_num++;/* Space */
-            else                                                                                 /* Word */
+            else if (sh_isspace((const unsigned char)*non_handled_tokens[tok_num])) tok_num++;           /* Space */
+            else                                                                                            /* Word */
             {
                 data.Word = non_handled_tokens[tok_num];
                 if ((tokens[Htok_num] = getToken(WORD, data)) == NULL) return NULL;
@@ -132,7 +132,6 @@ check_io_redir(c_string tkn)
     if (*end != '\0') return -1;
     return ret;
 }
-
 
 token *
 getToken(token_type type, token_data data)
