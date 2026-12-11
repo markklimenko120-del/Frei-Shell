@@ -1,7 +1,8 @@
 #ifndef LEXER_H
 #define LEXER_H
-#include "utils.h"
 #include <stdint.h>
+#include "utils.h"
+#include "worder.h"
 typedef enum 
 {
     OPERATOR_UNKNOW = -1,
@@ -36,7 +37,7 @@ typedef enum
 
 typedef union 
 {
-    c_string Word;
+    word *Word;
     operators_type Operator;
     int32_t IO;
 } token_data;

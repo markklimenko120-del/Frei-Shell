@@ -6,6 +6,7 @@
 #include "lexer.h"
 #include "tokenisator.h"
 #include "utils.h"
+#include "worder.h"
 
 operators_type check_operator(c_string tkn);
 int32_t check_io_redir(c_string tkn);
@@ -48,7 +49,7 @@ lexing_tokens(string *non_handled_tokens)
             else if (sh_isspace((const unsigned char)*non_handled_tokens[tok_num])) tok_num++;           /* Space */
             else                                                                                            /* Word */
             {
-                data.Word = non_handled_tokens[tok_num];
+                data.Word = getWord(non_handled_tokens[tok_num]);
                 if ((tokens[Htok_num] = getToken(WORD, data)) == NULL) return NULL;
                 tok_num++, Htok_num++;
             }

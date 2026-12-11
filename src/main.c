@@ -72,7 +72,11 @@ test_lexer(string buf)
                 printf("TOKEN #%d: OPERATOR: %d\n", i, handled_tokens[i]->is.Operator);
                 break;
             case WORD:
-                printf("TOKEN #%d: WORD: %s\n", i, handled_tokens[i]->is.Word);
+                printf("TOKEN #%d: WORD:\n", i);
+                for (int seg = 0; handled_tokens[i]->is.Word->segments[seg]; seg++)
+                {
+                    printf("   SEG #%d: %s\n", seg, handled_tokens[i]->is.Word->segments[seg]->text);
+                }
                 break;
         }
     }
