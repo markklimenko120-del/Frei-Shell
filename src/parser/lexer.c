@@ -7,12 +7,12 @@
 #include "tokenisator.h"
 #include "utils.h"
 
-operators_type check_operator(const char *tkn);
-int32_t check_io_redir(const char *tkn);
+operators_type check_operator(c_string tkn);
+int32_t check_io_redir(c_string tkn);
 token * getToken(token_type type, token_data data);
 
 token **
-lexing_tokens(const char **non_handled_tokens)
+lexing_tokens(string *non_handled_tokens)
 {
     size_t tok_num = 0;
     size_t Htok_num = 0;
@@ -60,11 +60,11 @@ lexing_tokens(const char **non_handled_tokens)
     return tokens; 
 }
 
-operators_type check_less_op(const char *less_op, char next_c);
-operators_type check_great_op(char next_c);
+operators_type check_less_op(c_string less_op, unsigned char next_c);
+operators_type check_great_op(unsigned char next_c);
 
 operators_type
-check_operator(const char *tkn)
+check_operator(c_string tkn)
 {
     char next_c = *(tkn + 1);
     switch (*tkn) 
@@ -92,7 +92,7 @@ check_operator(const char *tkn)
 }
 
 operators_type
-check_less_op(const char *less_op, char next_c)
+check_less_op(c_string less_op, unsigned char next_c)
 {
     if (next_c)
     {
@@ -109,7 +109,7 @@ check_less_op(const char *less_op, char next_c)
 }
 
 operators_type
-check_great_op(char next_c)
+check_great_op(unsigned char next_c)
 {
     if (next_c)
     {
@@ -122,13 +122,13 @@ check_great_op(char next_c)
 }
 
 int32_t
-check_io_redir(const char *tkn)
+check_io_redir(c_string tkn)
 {
     uint32_t ret;
-    const char *tmp = tkn;
+    c_string tmp = tkn;
     for (;*tmp; tmp++) {}
     char *end;
-    ret = (uint32_t)(strtol(tkn, &end, 10));
+    ret = (uint32_t)(strtol((char *)tkn, &end, 10));
     if (*end != '\0') return -1;
     return ret;
 }

@@ -6,13 +6,14 @@
 #include "lexer.h"
 #include "input.h"
 #include "handle_args.h"
+#include "utils.h"
 
-int test_lexer(char *buf);
+int test_lexer(string buf);
 
 int 
 main(int argc, char *argv[])
 {
-    char *script_name = NULL;
+    string script_name = NULL;
     if (argc > 1)
     {
         args_res *res = handle_args(argc, argv);
@@ -20,7 +21,7 @@ main(int argc, char *argv[])
         if (res->mask & (HELP_OPT | VERSION_OPT)) return 0;
         script_name = res->script ? res->script : NULL;
     }
-    char *buffer;
+    string buffer;
     int terminal_use = isatty(STDIN_FILENO) ? 1 : 0;
 
     if (script_name)
@@ -34,21 +35,23 @@ main(int argc, char *argv[])
         while (interactive_mode(&buffer) >= 0)
         {
             test_lexer(buffer);
+            free(buffer);
         }
     }
     else  
     {
         if (non_interactive_mode(&buffer, script_name) == -1) return -1;
         test_lexer(buffer);
+        free(buffer);
     }
 
     return 0;
 }
 
 int 
-test_lexer(char *buf)
+test_lexer(string buf)
 {
-    const char **tokens = (const char **)get_tokens(buf);
+    string *tokens = get_tokens(buf);
 
     token **handled_tokens = lexing_tokens(tokens);
     if (!handled_tokens) return 1;
@@ -73,5 +76,6 @@ test_lexer(char *buf)
                 break;
         }
     }
+    free(handled_tokens);
     return 0;
 }

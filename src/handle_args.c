@@ -43,13 +43,13 @@ handle_args(int argc, char *argv[])
                 return ret;
             case 'c':
                 ret->mask |= SCRIPT_OPT;
-                ret->script = optarg;
+                ret->script = (string)optarg;
                 break;
             default:
                 ret->mask |= UNKNOW_OPT;
                 break;
         }
     }
-    if (ret->script == NULL) ret->script = argv[optind];
+    if (ret->script == NULL) ret->script = (string)argv[optind];
     return ret;
 }

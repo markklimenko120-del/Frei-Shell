@@ -1,5 +1,6 @@
 #ifndef LEXER_H
 #define LEXER_H
+#include "utils.h"
 #include <stdint.h>
 typedef enum 
 {
@@ -35,7 +36,7 @@ typedef enum
 
 typedef union 
 {
-    const char *Word;
+    c_string Word;
     operators_type Operator;
     int32_t IO;
 } token_data;
@@ -45,5 +46,5 @@ typedef struct
     token_data is;
 } token;
 
-token ** lexing_tokens(const char **non_handled_tokens);
+token ** lexing_tokens(string *non_handled_tokens);
 #endif

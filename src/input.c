@@ -8,15 +8,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "utils.h"
 
 int
-read_line(char **buf, size_t *cap, size_t *len, FILE *fp)
+read_line(string *buf, size_t *cap, size_t *len, FILE *fp)
 {
-    char *tmp = NULL;
+    string tmp = NULL;
     size_t tmp_cap = 0;
     ssize_t nread;
 
-    nread = getline(&tmp, &tmp_cap, fp);
+    nread = getline((char **)&tmp, &tmp_cap, fp);
     if (nread == -1) {
         free(tmp);
         return -1;
@@ -27,7 +28,7 @@ read_line(char **buf, size_t *cap, size_t *len, FILE *fp)
         size_t new_cap = *cap ? *cap : 128;
         while (new_cap < need)
             new_cap *= 2;
-        char *p = realloc(*buf, new_cap);
+        string p = realloc(*buf, new_cap);
         if (!p) {
             free(tmp);
             return -1;
@@ -61,9 +62,9 @@ script_size(int fd)
 }
 
 int 
-open_script(const char *script_name)
+open_script(c_string script_name)
 {
-    int fd = open(script_name, O_RDONLY);
+    int fd = open((char *)script_name, O_RDONLY);
     if (fd == -1) 
     {
         fprintf(stderr, "error: cannot open script\n");
@@ -92,7 +93,7 @@ get_prompt(void)
 }
 
 int 
-interactive_mode(char **buf)
+interactive_mode(string *buf)
 {
     size_t cap = 0;
     size_t len = 0;
@@ -101,7 +102,7 @@ interactive_mode(char **buf)
 }
 
 int 
-non_interactive_mode(char **buf, const char *script_name)
+non_interactive_mode(string *buf, c_string script_name)
 {
     FILE *fp;
     size_t cap = 0;
