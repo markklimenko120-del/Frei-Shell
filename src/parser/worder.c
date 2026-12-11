@@ -10,8 +10,24 @@ typedef enum {
     ESCAPE_STATE,
 } state;
 
+string 
+checkWordDoubleQuotesState(c_string s)
+{
+    c_string tmp = s;
+    for (; *tmp; tmp++)
+    {
+        switch (*tmp) 
+        {
+            case '\\': return (string)tmp;
+            case '$': if (s != tmp) return (string)tmp; break;
+            case '`': return (string)tmp;
+            case '"': return (string)tmp;
+        }
+    }
+    return (string)tmp;
+}
 word_seg *
-createWordSeg(string start_seg, string end_seg, seg_type type)
+createWordSeg(c_string start_seg, c_string end_seg, seg_type type)
 {
     size_t len = end_seg - start_seg;
     string buf;
