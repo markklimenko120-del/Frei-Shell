@@ -46,19 +46,6 @@ main(int argc, char *argv[])
 }
 
 int 
-test_tokenisator(char **buf)
-{
-    char **tokens = get_tokens(*buf);
-    if (!tokens) return 0;
-
-    for (int i = 0; tokens[i]; i++)
-    {
-        printf("TOKEN #%d: %s\n", i, tokens[i]);
-    }
-    return 0;
-}
-
-int 
 test_lexer(char *buf)
 {
     const char **tokens = (const char **)get_tokens(buf);

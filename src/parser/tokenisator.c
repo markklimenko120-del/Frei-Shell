@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include "utils.h"
+
 enum {
     SINGLE_QUOTES = '\'', DOUBLE_QUOTES = '"', BACKTICK = '`',
     PARENTHESES = ')', CURLY_BRACKETS = '}',
@@ -28,19 +30,12 @@ get_tokens(const char *src)
     size_t len_token;
     size_t len_tokens = 15;
     size_t count_tokens = 0;
-    char **tokens = malloc(sizeof(char *) * (len_tokens + 1));
-    if (tokens == NULL)
-    {
-        perror("malloc failed");
-        return NULL;
-    }
-    char *buf = malloc(strlen(src) + len_tokens);
+    char **tokens;
+    if ((tokens = sh_malloc(sizeof(char *) * (len_tokens + 1))) == NULL) return NULL;
+
+    char *buf;
+    if ((buf = sh_malloc(strlen(src) + len_tokens)) == NULL) return NULL;
     char *current_buf_p = buf;
-    if (buf == NULL)
-    {
-        perror("malloc failed");
-        return NULL;
-    }
 
     while(*start_token)
     {

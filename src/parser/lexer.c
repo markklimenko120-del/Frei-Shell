@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include "lexer.h"
 #include "tokenisator.h"
+#include "utils.h"
 
 operators_type check_operator(const char *tkn);
 int32_t check_io_redir(const char *tkn);
@@ -17,12 +18,8 @@ lexing_tokens(const char **non_handled_tokens)
     size_t Htok_num = 0;
     token_data data;
     data.IO = 0;
-    token **tokens = malloc(sizeof(token *) * 50);
-    if (tokens == NULL)
-    {
-        perror("non malloc");
-        return NULL;
-    }
+    token **tokens;
+    if ((tokens = sh_malloc(sizeof(token *) * 50)) == NULL) return NULL;
 
     if (non_handled_tokens != NULL)
     {
@@ -140,12 +137,8 @@ check_io_redir(const char *tkn)
 token *
 getToken(token_type type, token_data data)
 {
-    token *ret = malloc(sizeof(token));
-    if (ret == NULL) 
-    {
-        perror("non malloc");
-        return NULL;
-    }
+    token *ret;
+    if ((ret = sh_malloc(sizeof(token))) == NULL) return NULL;
     ret->type = type;
     ret->is = data;
     return ret;
