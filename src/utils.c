@@ -13,3 +13,9 @@ sh_malloc(size_t size)
     }
     return tmp;
 }
+
+int 
+sh_isspace(const unsigned char c)
+{
+    return c != '\0' && (c == ' ' || (c != '\n' && c - '\t' < 5));
+}

@@ -107,12 +107,6 @@ handle_token(c_string s, c_string start_token, c_string buf)
     return (string)s;
 }
 
-int 
-sh_isspace(const unsigned char c)
-{
-    return c != '\0' && (c == ' ' || (c != '\n' && c - '\t' < 5));
-}
-
 string
 skip_spaces(c_string s)
 {
