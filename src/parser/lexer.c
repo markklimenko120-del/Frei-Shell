@@ -7,17 +7,17 @@
 #include "tokenisator.h"
 #include "utils.h"
 
-operators_type check_operator(const char *tkn);
-int32_t check_io_redir(const char *tkn);
-token * getToken(token_type type, token_data tkn_data);
+operators_type check_operator(c_string tkn);
+int32_t check_io_redir(c_string tkn);
+token * getToken(token_type type, token_data data);
 
 token **
-lexing_tokens(const char **non_handled_tokens)
+lexing_tokens(string *non_handled_tokens)
 {
     size_t tok_num = 0;
     size_t Htok_num = 0;
-    token_data tkn_data;
-    tkn_data.IO = 0;
+    token_data data;
+    data.IO = 0;
     token **tokens;
     if ((tokens = sh_malloc(sizeof(token *) * 50)) == NULL) return NULL;
 
@@ -25,47 +25,46 @@ lexing_tokens(const char **non_handled_tokens)
     {
         while (non_handled_tokens[tok_num])
         {
-            if ((tkn_data.Operator = check_operator(non_handled_tokens[tok_num])) != OPERATOR_UNKNOW) /* Operator */
+            if ((data.Operator = check_operator(non_handled_tokens[tok_num])) != OPERATOR_UNKNOW) /* Operator */
             {
-                if ((tokens[Htok_num] = getToken(OPERATOR, tkn_data)) == NULL) return NULL;
+                if ((tokens[Htok_num] = getToken(OPERATOR, data)) == NULL) return NULL;
                 tok_num++, Htok_num++;
             }
             else if (                                                                                     /* Io Redir */
                 non_handled_tokens[tok_num + 1] &&
                 !sh_isspace((const unsigned char )*non_handled_tokens[tok_num + 1]) && 
                 (*(non_handled_tokens[tok_num + 1]) == '>' || *(non_handled_tokens[tok_num + 1]) == '<') &&
-                (tkn_data.IO = check_io_redir(non_handled_tokens[tok_num])) != -1
+                (data.IO = check_io_redir(non_handled_tokens[tok_num])) != -1
             ) 
             {
-                tkn_data.IO = 0;
-                if ((tokens[Htok_num] = getToken(IO_REDIR, tkn_data)) == NULL) return NULL;
+                if ((tokens[Htok_num] = getToken(IO_REDIR, data)) == NULL) return NULL;
                 tok_num++, Htok_num++;
             }
             else if (*(non_handled_tokens[tok_num]) == '\n')                                               /* New Line */
             {
-                tkn_data.IO = 0;
-                if ((tokens[Htok_num] = getToken(NEWLINE, tkn_data)) == NULL) return NULL;
+                if ((tokens[Htok_num] = getToken(NEWLINE, data)) == NULL) return NULL;
                 tok_num++, Htok_num++;
             }
             else if (sh_isspace((const unsigned char)*non_handled_tokens[tok_num])) tok_num++;           /* Space */
             else                                                                                            /* Word */
             {
-                tkn_data.Word = non_handled_tokens[tok_num];
-                if ((tokens[Htok_num] = getToken(WORD, tkn_data)) == NULL) return NULL;
+                data.Word = non_handled_tokens[tok_num];
+                if ((tokens[Htok_num] = getToken(WORD, data)) == NULL) return NULL;
                 tok_num++, Htok_num++;
             }
         }
     }
-    tkn_data.IO = 0;
-    if((tokens[Htok_num] = getToken(Eof, tkn_data)) == NULL) return NULL;
+
+    data.IO = 0;
+    if((tokens[Htok_num] = getToken(Eof, data)) == NULL) return NULL;
     return tokens; 
 }
 
-operators_type check_less_op(const char *less_op, char next_c);
-operators_type check_great_op(char next_c);
+operators_type check_less_op(c_string less_op, unsigned char next_c);
+operators_type check_great_op(unsigned char next_c);
 
 operators_type
-check_operator(const char *tkn)
+check_operator(c_string tkn)
 {
     char next_c = *(tkn + 1);
     switch (*tkn) 
@@ -93,7 +92,7 @@ check_operator(const char *tkn)
 }
 
 operators_type
-check_less_op(const char *less_op, char next_c)
+check_less_op(c_string less_op, unsigned char next_c)
 {
     if (next_c)
     {
@@ -110,7 +109,7 @@ check_less_op(const char *less_op, char next_c)
 }
 
 operators_type
-check_great_op(char next_c)
+check_great_op(unsigned char next_c)
 {
     if (next_c)
     {
@@ -123,23 +122,23 @@ check_great_op(char next_c)
 }
 
 int32_t
-check_io_redir(const char *tkn)
+check_io_redir(c_string tkn)
 {
     uint32_t ret;
-    const char *tmp = tkn;
+    c_string tmp = tkn;
     for (;*tmp; tmp++) {}
     char *end;
-    ret = (uint32_t)(strtol(tkn, &end, 10));
+    ret = (uint32_t)(strtol((char *)tkn, &end, 10));
     if (*end != '\0') return -1;
     return ret;
 }
 
 token *
-getToken(token_type type, token_data tkn_data)
+getToken(token_type type, token_data data)
 {
-    token *ret; 
+    token *ret;
     if ((ret = sh_malloc(sizeof(token))) == NULL) return NULL;
     ret->type = type;
-    ret->is = tkn_data;
+    ret->is = data;
     return ret;
 }

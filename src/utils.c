@@ -1,17 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <stddef.h>
-#include "utils.h"
-
-int 
-sh_isspace(const unsigned char c)
-{
-    return c != '\0' && (c == ' ' || (c != '\n' && c - '\t' < 5));
-}
-
 void *
 sh_malloc(size_t size)
 {
+    if (size == 0) return NULL;
     void *tmp = malloc(size);
     if (tmp == NULL)
     {
@@ -19,4 +11,10 @@ sh_malloc(size_t size)
         return NULL;
     }
     return tmp;
+}
+
+int 
+sh_isspace(const unsigned char c)
+{
+    return c != '\0' && (c == ' ' || (c != '\n' && c - '\t' < 5));
 }

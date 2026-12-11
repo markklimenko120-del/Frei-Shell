@@ -10,32 +10,32 @@ enum {
     PARENTHESES = ')', CURLY_BRACKETS = '}',
 };
 
-char * add_token(char *dest, char **token_num, const char *start_token, size_t len);
-char * handle_token(const unsigned char *s, const unsigned char *start_token, const char *buf);
-char * handle_operator(unsigned char *current_p, const unsigned char *start_p);
-char * handle_quotes(const unsigned char *s, const char *buf, const char c_quotes);
-char * handle_brackets(const unsigned char *s, const unsigned char *buf, char c_brackets);
-char * skip_spaces(const unsigned char *s);
-char * skip_comments(const unsigned char *s);
-void tokens_grow(size_t *curr_max_tok, char ***tokens, char **buf);
+string add_token(string dest, string *token_num, c_string start_token, size_t len);
+string handle_token(c_string s, c_string start_token, c_string buf);
+string handle_operator(string current_p, c_string start_p);
+string handle_quotes(c_string s, c_string buf, unsigned char c_quotes);
+string handle_brackets(c_string s, c_string buf, unsigned char c_brackets);
+string skip_spaces(c_string s);
+string skip_comments(c_string s);
+int sh_isspace(unsigned char c);
+void tokens_grow(size_t *curr_max_tok, string **tokens, string *buf);
 
-char  **
-get_tokens(const char *src)
+string *
+get_tokens(c_string src)
 {
     if (!src || *src == '\0') return NULL;
-    const char *start_token = src;
-    const char *tmp;
-    const char *end_token = src;
+    c_string start_token = src;
+    c_string tmp;
+    c_string end_token = src;
     size_t len_token;
     size_t len_tokens = 15;
     size_t count_tokens = 0;
-    char **tokens;
+    string *tokens;
     if ((tokens = sh_malloc(sizeof(char *) * (len_tokens + 1))) == NULL) return NULL;
 
-    char *buf = malloc(strlen(src) + len_tokens);
-    if ((buf = sh_malloc(strlen(src) + len_tokens)) == NULL) return NULL;
-
-    char *current_buf_p;
+    string buf;
+    if ((buf = sh_malloc(strlen((char *)src) + len_tokens)) == NULL) return NULL;
+    string current_buf_p = buf;
 
     while(*start_token)
     {
@@ -67,8 +67,8 @@ get_tokens(const char *src)
     return tokens;
 }
 
-char *  
-add_token(char *dest, char **token_num, const char *start_token, size_t len)
+string   
+add_token(string dest, string *token_num, c_string start_token, size_t len)
 {
     if (len <= 0) len = 1;
     memcpy(dest, start_token, len + 1);
@@ -77,52 +77,52 @@ add_token(char *dest, char **token_num, const char *start_token, size_t len)
     return (dest + len + 1);
 }
 
-char *
-handle_token(const unsigned char *s, const unsigned char *start_token, const char *buf)
+string 
+handle_token(c_string s, c_string start_token, c_string buf)
 {
     for(; *s && !sh_isspace(*s); s++) 
     {
         switch (*s) 
         {
             case '\\': ++s; break;
-            case '\'': s = (const unsigned char *)handle_quotes(s, buf, SINGLE_QUOTES); break;
-            case '"': s = (const unsigned char *)handle_quotes(s, buf, DOUBLE_QUOTES); break;
-            case '`': s = (const unsigned char *)handle_quotes(s, buf, BACKTICK); break;
-            case '\n': if (s <= start_token) s++; return (char *)s;
-            case '(': if (s <= start_token) s++; return (char *)s;
-            case ')': if (s <= start_token) s++; return (char *)s;
+            case '\'': s = handle_quotes(s, buf, SINGLE_QUOTES); break;
+            case '"': s = handle_quotes(s, buf, DOUBLE_QUOTES); break;
+            case '`': s = handle_quotes(s, buf, BACKTICK); break;
+            case '\n': if (s <= start_token) s++; return (string)s;
+            case '(': if (s <= start_token) s++; return (string)s;
+            case ')': if (s <= start_token) s++; return (string)s;
 
-            case '>': s = (const unsigned char *)handle_operator((unsigned char *)s, start_token); return (char *)s;
-            case '<': s = (const unsigned char *)handle_operator((unsigned char *)s, start_token); return (char *)s;
-            case '&': s = (const unsigned char *)handle_operator((unsigned char *)s, start_token); return (char *)s;
-            case '|': s = (const unsigned char *)handle_operator((unsigned char *)s, start_token); return (char *)s;
-            case ';': s = (const unsigned char *)handle_operator((unsigned char *)s, start_token); return (char *)s;
+            case '>': s = handle_operator((string)s, start_token); return (string)s;
+            case '<': s = handle_operator((string)s, start_token); return (string)s;
+            case '&': s = handle_operator((string)s, start_token); return (string)s;
+            case '|': s = handle_operator((string)s, start_token); return (string)s;
+            case ';': s = handle_operator((string)s, start_token); return (string)s;
 
             case '$':
-                if (*(s + 1) && *(s + 1) == '(') s = (const unsigned char *)handle_brackets(s, start_token, PARENTHESES);
-                if (*(s + 1) && *(s + 1) == '{') s = (const unsigned char *)handle_brackets(s, start_token, CURLY_BRACKETS);
+                if (*(s + 1) && *(s + 1) == '(') s = handle_brackets(s, start_token, PARENTHESES);
+                if (*(s + 1) && *(s + 1) == '{') s = handle_brackets(s, start_token, CURLY_BRACKETS);
                 break;
         }
     }
-    return (char *)s;
+    return (string)s;
 }
 
-char *
-skip_spaces(const unsigned char *s)
+string
+skip_spaces(c_string s)
 {
     for ( ; sh_isspace(*s); s++) {}
-    return (char *)s;
+    return (string)s;
 }
 
-char *
-skip_comments(const unsigned char *s)
+string
+skip_comments(c_string s)
 {
     for ( ;*s != '\0' && *s != '\n'; s++) {}
-    return (char *)s;
+    return (string)s;
 }
 
-char *
-handle_quotes(const unsigned char *s, const char *buf, const char c_quotes)
+string
+handle_quotes(c_string s, c_string buf, unsigned char c_quotes)
 {
     s++;
     for ( ; *s != c_quotes; s++)
@@ -130,17 +130,17 @@ handle_quotes(const unsigned char *s, const char *buf, const char c_quotes)
         if (*s == '\0') 
         {
             fprintf(stderr, "frsh: parsing '%s' : closing '\n", buf);
-            return (char *)s;
+            return (string)s;
         }
         
         if ((c_quotes == '"' || c_quotes == '`') && *s == '\\') s++;
     }
 
-    return (char *)s;
+    return (string)s;
 }
 
-char *
-handle_brackets(const unsigned char *s, const unsigned char *buf, char c_brackets)
+string
+handle_brackets(c_string s, c_string buf, unsigned char c_brackets)
 {
     s += 2;
     int count = 1;
@@ -159,17 +159,17 @@ handle_brackets(const unsigned char *s, const unsigned char *buf, char c_bracket
         else if (*s == c_brackets)
         {
             count--;
-            if (count == 0) return (char *)s;
+            if (count == 0) return (string)s;
         }
 
         else if (*s == need_c) count++;
     }
     s++;
-    return (char *)s;
+    return (string)s;
 }
 
 int
-check_len_operator(const unsigned char *s)
+check_len_operator(c_string s)
 {
     int ret = 1;
     if (s[1] == '\0') ret = 1;
@@ -186,21 +186,21 @@ check_len_operator(const unsigned char *s)
     return ret;
 }
 
-char *
-handle_operator(unsigned char *current_p, const unsigned char *start_p)
+string
+handle_operator(string current_p, c_string start_p)
 {
-    unsigned char *ret_p = current_p;
+    string ret_p = current_p;
     if (current_p <= start_p)
     {
         ret_p += check_len_operator(current_p);
     }
-    return (char *)ret_p;
+    return ret_p;
 }
 
 void
-tokens_grow(size_t *curr_max_tok, char ***tokens, char **buf)
+tokens_grow(size_t *curr_max_tok, string **tokens, string *buf)
 {
-    char **tmp_tokens = realloc(*tokens, (*curr_max_tok * 2 + 1) * sizeof(char *));
+    string *tmp_tokens = realloc(*tokens, (*curr_max_tok * 2 + 1) * sizeof(char *));
     if (tmp_tokens == NULL)
     {
         perror("realloc failed");
