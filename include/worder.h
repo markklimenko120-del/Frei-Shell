@@ -14,11 +14,11 @@ typedef enum
     SEG_CMDSUB_BACKTICK,
     SEG_ARITH,
     SEG_TILDE,
-} seg_types;
+} seg_type;
 
 typedef struct
 {
-    seg_types seg_type;
+    seg_type seg_type;
     string text;
     size_t len;
 } word_seg;
