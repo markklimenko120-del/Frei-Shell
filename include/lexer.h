@@ -37,7 +37,7 @@ typedef union
 {
     const char *Word;
     operators_type Operator;
-    uint32_t IO;
+    int32_t IO;
 } token_data;
 typedef struct 
 {
