@@ -200,7 +200,7 @@ handle_operator(string current_p, c_string start_p)
 void
 tokens_grow(size_t *curr_max_tok, string **tokens, string *buf)
 {
-    string *tmp_tokens = realloc(*tokens, (*curr_max_tok * 2 + 1) * sizeof(char *));
+    void *tmp_tokens = realloc(*tokens, (*curr_max_tok * 2 + 1) * sizeof(char *));
     if (tmp_tokens == NULL)
     {
         perror("realloc failed");

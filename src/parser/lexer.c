@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "lexer.h"
 #include "tokenisator.h"
 #include "utils.h"
@@ -142,4 +143,14 @@ getToken(token_type type, token_data data)
     ret->type = type;
     ret->is = data;
     return ret;
+}
+
+size_t
+getArraySize(string *non_handled_tokens)
+{
+    size_t ret = 0;
+    for (int i = 0; non_handled_tokens[i]; i++)
+    {
+        
+    }
 }

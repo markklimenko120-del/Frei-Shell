@@ -75,7 +75,10 @@ test_lexer(string buf)
                 printf("TOKEN #%d: WORD:\n", i);
                 for (int seg = 0; handled_tokens[i]->is.Word->segments[seg]; seg++)
                 {
-                    printf("   SEG #%d: %s\n", seg, handled_tokens[i]->is.Word->segments[seg]->text);
+                    printf("    SEG #%d: ", seg);
+                    fflush(stdout);
+                    write(STDOUT_FILENO, handled_tokens[i]->is.Word->segments[seg]->text, handled_tokens[i]->is.Word->segments[seg]->len);
+                    write(STDOUT_FILENO, "\n", 1);
                 }
                 break;
         }
