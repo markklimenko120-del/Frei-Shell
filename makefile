@@ -2,12 +2,12 @@
 .PHONY: clean
 
 CC = clang
-CFLAGS := -std=c99 -Wall -Wextra -g -O0 -Wpedantic -Wshadow -Wvla -Wno-non-literal-null-conversion 
+CFLAGS := -std=c99 -Wall -Wextra -g -O0 -Wpedantic -Wshadow -Wvla -Wno-non-literal-null-conversion -fsanitize=address -fno-omit-frame-pointer
 CINCLUDE = -Iinclude
 OBJS := build/main.o build/input.o build/tokenisator.o build/handle_args.o build/lexer.o build/utils.o build/worder.o
 
 frsh: $(OBJS)
-	$(CC) -o $@ $^
+	$(CC) -fsanitize=address -fno-omit-frame-pointer -o $@ $^ 
 
 build/%.o: src/%.c | build
 	$(CC) $(CFLAGS) $(CINCLUDE) -c $< -o $@

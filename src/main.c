@@ -35,7 +35,6 @@ main(int argc, char *argv[])
         while (interactive_mode(&buffer) >= 0)
         {
             test_lexer(buffer);
-            free(buffer);
         }
     }
     else  
@@ -55,21 +54,26 @@ test_lexer(string buf)
 
     token **handled_tokens = lexing_tokens(tokens);
     if (!handled_tokens) return 1;
-    for (int i = 0; handled_tokens[i]; i++)
+    int i;
+    for (i = 0; handled_tokens[i]->type != Eof; i++)
     {
         switch (handled_tokens[i]->type) 
         {
             case IO_REDIR:
                 printf("TOKEN #%d: IO_REDIR: %d\n", i, handled_tokens[i]->is.IO);
+                free(handled_tokens[i]);
                 break;
             case NEWLINE:
                 printf("TOKEN #%d: NEWLINE\n", i);
+                free(handled_tokens[i]);
                 break;
             case Eof:
                 printf("TOKEN #%d: EOF\n", i);
+                free(handled_tokens[i]);
                 break;
             case OPERATOR:
                 printf("TOKEN #%d: OPERATOR: %d\n", i, handled_tokens[i]->is.Operator);
+                free(handled_tokens[i]);
                 break;
             case WORD:
                 printf("TOKEN #%d: WORD:\n", i);
@@ -80,9 +84,17 @@ test_lexer(string buf)
                     write(STDOUT_FILENO, handled_tokens[i]->is.Word->segments[seg]->text, handled_tokens[i]->is.Word->segments[seg]->len);
                     write(STDOUT_FILENO, "\n", 1);
                 }
+                free(handled_tokens[i]->is.Word->segments[0]);
+                free(handled_tokens[i]->is.Word->segments);
+                free(handled_tokens[i]->is.Word);
+                free(handled_tokens[i]);
                 break;
         }
     }
+    printf("TOKEN #%d: EOF\n", i);
+    free(handled_tokens[i]);
     free(handled_tokens);
+    free(tokens[0]);
+    free(tokens);
     return 0;
 }

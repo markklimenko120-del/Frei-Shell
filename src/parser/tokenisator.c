@@ -28,37 +28,39 @@ get_tokens(c_string src)
     c_string tmp;
     c_string end_token = src;
     size_t len_token;
-    size_t len_tokens = 15;
+    size_t len_tokens = 30;
     size_t count_tokens = 0;
     string *tokens;
     if ((tokens = sh_malloc(sizeof(char *) * (len_tokens + 1))) == NULL) return NULL;
 
     string buf;
-    if ((buf = sh_malloc(strlen((char *)src) + len_tokens)) == NULL) return NULL;
+    if ((buf = sh_malloc(strlen((char *)src) * 2)) == NULL) return NULL;
     string current_buf_p = buf;
 
     while(*start_token)
     {
+        if (count_tokens >= len_tokens)
+        {
+            tokens_grow(&len_tokens, &tokens, &buf);
+            if (tokens == NULL) return NULL;
+        }
+
         if ((tmp = skip_spaces((unsigned char *)start_token)) > start_token)
         {
             current_buf_p = add_token(current_buf_p, &(tokens[count_tokens]), start_token, 1);
             count_tokens++;
             start_token = tmp;
         }
+
         start_token = skip_spaces((unsigned char *)start_token);
         if ((unsigned char)*start_token == '#') start_token = skip_comments((unsigned char*)start_token);
         end_token = handle_token((unsigned char *)start_token, (unsigned char *)start_token, buf);
-
-        if (count_tokens == len_tokens)
-        {
-            tokens_grow(&len_tokens, &tokens, &buf);
-            if (tokens == NULL) return NULL;
-        }
 
         if (*start_token != '#' && *start_token != '\0')
         {
             len_token = end_token - start_token;
             current_buf_p = add_token(current_buf_p, &(tokens[count_tokens]), start_token, len_token);
+            if (current_buf_p == NULL) return NULL;
             count_tokens++;
         }
         start_token = end_token;
@@ -71,7 +73,7 @@ string
 add_token(string dest, string *token_num, c_string start_token, size_t len)
 {
     if (len <= 0) len = 1;
-    memcpy(dest, start_token, len + 1);
+    memcpy(dest, start_token, len);
     dest[len] = '\0';
     *token_num = dest;
     return (dest + len + 1);

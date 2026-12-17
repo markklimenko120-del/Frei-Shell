@@ -12,6 +12,7 @@
 operators_type check_operator(c_string tkn);
 int32_t check_io_redir(c_string tkn);
 token * getToken(token_type type, token_data data);
+void htokens_grow(size_t *curr_max_tok, token ***tokens);
 
 token **
 lexing_tokens(string *non_handled_tokens)
@@ -20,13 +21,19 @@ lexing_tokens(string *non_handled_tokens)
     size_t Htok_num = 0;
     token_data data;
     data.IO = 0;
+    size_t len_tokens = 15;
     token **tokens;
-    if ((tokens = sh_malloc(sizeof(token *) * 50)) == NULL) return NULL;
+    if ((tokens = sh_malloc(sizeof(token *) * len_tokens)) == NULL) return NULL;
 
     if (non_handled_tokens != NULL)
     {
         while (non_handled_tokens[tok_num])
         {
+            if (Htok_num == len_tokens)
+            {
+                htokens_grow(&len_tokens, &tokens);
+                if (tokens == NULL) return NULL;
+            }
             if ((data.Operator = check_operator(non_handled_tokens[tok_num])) != OPERATOR_UNKNOW) /* Operator */
             {
                 if ((tokens[Htok_num] = getToken(OPERATOR, data)) == NULL) return NULL;
@@ -145,12 +152,19 @@ getToken(token_type type, token_data data)
     return ret;
 }
 
-size_t
-getArraySize(string *non_handled_tokens)
+void
+htokens_grow(size_t *curr_max_tok, token ***tokens)
 {
-    size_t ret = 0;
-    for (int i = 0; non_handled_tokens[i]; i++)
+    void *tmp_tokens = realloc(*tokens, (*curr_max_tok * 2 + 1) * sizeof(token *));
+    if (tmp_tokens == NULL)
     {
-        
+        perror("realloc failed");
+        free(*tokens);
+        return;
+    }
+    else  
+    {
+        *tokens = tmp_tokens;
+        *curr_max_tok *= 2;
     }
 }
